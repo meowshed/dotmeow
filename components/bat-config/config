@@ -1,4 +1,7 @@
---theme="Catppuccin Mocha"
+# Follows the macOS appearance, as Rex does: Latte when light, Mocha when dark.
+--theme=auto:system
+--theme-light="Catppuccin Latte"
+--theme-dark="Catppuccin Mocha"
 --style=numbers,changes,header
 --tabs=4
 --italic-text=always

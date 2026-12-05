@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ~/.claude/statusline.sh — managed by dotmeow.
-# Catppuccin Mocha status line for Claude Code.
+# Catppuccin status line for Claude Code, in the terminal palette's ANSI colours.
 #
 # Claude Code pipes a JSON session object on stdin and renders whatever this
 # script prints to stdout as the status line. Segments: model · dir · git branch.
@@ -27,12 +27,13 @@ if [ -n "$branch" ]; then
   git -C "$dir" diff --quiet --ignore-submodules HEAD 2>/dev/null || dirty="*"
 fi
 
-# Catppuccin Mocha palette (truecolor). Neutral enough to read on Latte too.
-c_mauve=$'\033[38;2;203;166;247m'   # mauve  — model
-c_blue=$'\033[38;2;137;180;250m'    # blue   — path
-c_green=$'\033[38;2;166;227;161m'   # green  — branch
-c_peach=$'\033[38;2;250;179;135m'   # peach  — dirty marker
-c_over=$'\033[38;2;108;112;134m'    # overlay0 — separators
+# ANSI colours, so they come from the terminal's palette: Catppuccin Latte or
+# Mocha in Rex, following the macOS appearance.
+c_mauve=$'\033[35m'   # magenta      — model
+c_blue=$'\033[34m'    # blue         — path
+c_green=$'\033[32m'   # green        — branch
+c_peach=$'\033[33m'   # yellow       — dirty marker
+c_over=$'\033[90m'    # bright black — separators
 rst=$'\033[0m'
 
 sep="${c_over} · ${rst}"

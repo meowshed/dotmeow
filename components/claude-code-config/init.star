@@ -8,7 +8,7 @@
 #                    skill overrides, the Notification hook, status line, theme.
 #                    No MCP servers and no account values.
 #   CLAUDE.md      — user-level instructions loaded into every session.
-#   statusline.sh  — Catppuccin Mocha status line (model · dir · git branch).
+#   statusline.sh  — Catppuccin status line in ANSI colours (model · dir · git branch).
 #
 # Claude Code writes settings changes through the symlink into the module
 # cache, so a /config or /plugin change lands there and is lost on the next

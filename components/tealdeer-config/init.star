@@ -4,7 +4,7 @@
 # after:    ["@stdlib//bundles/modern-shell"]
 #
 # Links tealdeer config into ~/.config/tealdeer/config.toml.
-# Catppuccin Mocha syntax highlighting; macOS platform search order;
+# ANSI colours from the terminal palette; macOS platform search order;
 # auto-update enabled (30-day interval).
 
 after = ["@stdlib//bundles/modern-shell"]

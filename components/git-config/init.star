@@ -9,6 +9,7 @@ def install(ctx):
     ctx.mkdir(d)
     ctx.link_file("config", d + "/config")
     ctx.link_file("ignore", d + "/ignore")
+    ctx.link_file("catppuccin-delta.gitconfig", d + "/catppuccin-delta.gitconfig")
 
     if not ctx.file_exists(d + "/local.gitconfig"):
         name = ctx.prompt("Git user name")
@@ -23,11 +24,12 @@ def upgrade(ctx):
     d = ctx.home + "/.config/git"
     ctx.link_file("config", d + "/config")
     ctx.link_file("ignore", d + "/ignore")
+    ctx.link_file("catppuccin-delta.gitconfig", d + "/catppuccin-delta.gitconfig")
 
 def verify(ctx):
     d = ctx.home + "/.config/git"
     ok = True
-    for p in [d + "/config", d + "/ignore"]:
+    for p in [d + "/config", d + "/ignore", d + "/catppuccin-delta.gitconfig"]:
         if not ctx.file_exists(p):
             ctx.log("git-config: MISSING " + p)
             ok = False
@@ -41,4 +43,5 @@ def uninstall(ctx):
     d = ctx.home + "/.config/git"
     ctx.remove_symlink(d + "/config")
     ctx.remove_symlink(d + "/ignore")
+    ctx.remove_symlink(d + "/catppuccin-delta.gitconfig")
     # local.gitconfig is user data — not removed
