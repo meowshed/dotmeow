@@ -139,6 +139,65 @@ rex.action({
 rex.bind("alt+cmd+g", "lazygit_float")
 
 -- ============================================================================
+-- DOCKER
+-- ============================================================================
+-- The Rex server may start without mise's PATH, so the shim comes first.
+local DOCKER = os.getenv("HOME") .. "/.local/share/mise/shims/docker"
+
+local function docker(args)
+  local r = rex.exec({ DOCKER, unpack(args) }, { timeout = 10 })
+  if r == nil then
+    r = rex.exec({ "docker", unpack(args) }, { timeout = 10 })
+  end
+  return r
+end
+
+-- Picks a running container and opens a shell in it in a new tab: bash where
+-- the image has it, sh otherwise.
+rex.action({
+  name = "docker_shell",
+  title = "Open a Shell in a Docker Container",
+  category = "Docker",
+  keywords = "docker container exec shell orbstack",
+  run = function()
+    local r = docker({ "ps", "--format", "{{.Names}}\t{{.Image}}\t{{.Status}}" })
+    if r == nil or not r.ok then
+      error("docker ps failed; is OrbStack or Docker running? " .. ((r and r.stderr) or ""), 0)
+    end
+    local items = {}
+    for line in r.stdout:gmatch("[^\n]+") do
+      local name, image, status = line:match("^([^\t]+)\t([^\t]*)\t(.*)$")
+      if name ~= nil then
+        table.insert(items, { id = name, title = name, subtitle = image, detail = status, icon = "package" })
+      end
+    end
+    if #items == 0 then
+      error("no running containers", 0)
+    end
+    local name = rex.ui.pick({ title = "Open a shell in a container", placeholder = "Filter containers", items = items })
+    if name == nil then
+      return
+    end
+    local _, err = rex.session.new_window({
+      layout = rex.layout.block({
+        flavor = SHELL,
+        options = {
+          command = {
+            "docker", "exec", "-it", name,
+            "sh", "-c", "command -v bash >/dev/null && exec bash || exec sh",
+          },
+        },
+      }),
+    })
+    if err ~= nil then
+      error(err, 0)
+    end
+  end,
+})
+
+rex.bind("alt+cmd+d", "docker_shell")
+
+-- ============================================================================
 -- WORKTREES
 -- ============================================================================
 -- One session per worktree, through worktrunk; both pickers are in the
