@@ -15,12 +15,18 @@
 
 after = [
     # --- stdlib tools ---
-    "@stdlib//components/tmux",
-    "@stdlib//components/sesh",
+    "@stdlib//components/rex",
     "@stdlib//components/brew",
     "@stdlib//components/mise",
     "@stdlib//bundles/modern-shell",
-    "@stdlib//bundles/modern-macos",
+    # modern-macos without Ghostty, which Rex replaces
+    "@stdlib//components/keka",
+    "@stdlib//components/maccy",
+    "@stdlib//components/caffeine",
+    "@stdlib//components/mole",
+    "@stdlib//components/keynote",
+    "@stdlib//components/numbers",
+    "@stdlib//components/pages",
     "@stdlib//bundles/github",
     "@stdlib//components/displayplacer",
     "@stdlib//components/imagemagick",
@@ -81,10 +87,9 @@ after = [
     "ssh-config",
     "gh-config",
     "meowvim",
-    "tmux-config",
+    "rex-config",
     "starship-config",
     "bat-config",
-    "ghostty-config",
     "claude-code-config",
     "claude-desktop-config",
     "lazygit-config",

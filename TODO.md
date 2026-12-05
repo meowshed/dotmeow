@@ -1,12 +1,5 @@
 # TODO
 
-## tmux: `@resurrect-strategy-nvim "session"` requires nvim session plugin
-
-tmux-resurrect restores nvim using the `Session.vim` file in each pane's CWD.
-This only works if the nvim session was explicitly saved before detach.
-Ensure meowvim includes a session-management plugin (e.g., persistence.nvim or
-auto-session) that auto-saves on exit.
-
 ## Fish startup: cache `meowctl shell fish` output
 
 `components/fish-config/conf.d/00-environment.fish` runs `meowctl shell fish | source` on

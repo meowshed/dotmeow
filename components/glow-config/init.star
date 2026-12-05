@@ -1,12 +1,12 @@
 # components/glow-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-macos"]
+# after:    ["@stdlib//components/glow"]
 #
 # Links glow config into ~/.config/glow/glow.yml and downloads the
 # Catppuccin Mocha glamour style on first install.
 
-after = ["@stdlib//bundles/modern-macos"]
+after = ["@stdlib//components/glow"]
 
 # The Catppuccin port for glamour, which is the renderer glow uses. There is
 # no catppuccin/glow repository — pointing here at one returned 404 on every

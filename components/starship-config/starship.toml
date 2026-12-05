@@ -60,7 +60,9 @@ $line_break\
 $character\
 """
 
-palette = 'catppuccin_mocha'
+# ANSI names take Rex's Catppuccin palette, Mocha or Latte with the system
+# appearance; catppuccin_mocha's hex colours are unreadable on Latte.
+palette = 'default'
 
 [palettes.default]
 

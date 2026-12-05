@@ -1,5 +1,4 @@
 platforms = ["macos"]
-after = ["@stdlib//bundles/modern-macos"]
 
 def install(ctx):
     r = ctx.run("uname", ["-s"])

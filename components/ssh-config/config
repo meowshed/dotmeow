@@ -5,6 +5,10 @@
 #
 # This file provides global defaults only.
 
+# Rex's terminfo guard: hosts without the xterm-rex entry get a TERM they know.
+# `rex terminfo setup` (rex-config) writes the file; ssh skips it until then.
+Include ~/.config/rex/ssh_config
+
 Host *
     # Prefer ed25519 keys; fall back to rsa-sha2 variants.
     IdentityFile ~/.ssh/id_ed25519
