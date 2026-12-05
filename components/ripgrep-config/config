@@ -25,11 +25,11 @@
 --type-add=fish:*.fish
 --type-add=star:*.star
 
-# Catppuccin Mocha colors.
-# --colors takes a name, an ANSI 256 number or an r,g,b triple — never hex.
---colors=path:fg:166,227,161
+# ANSI colour names, so the colours come from the terminal's palette: Catppuccin
+# Latte or Mocha in Rex, following the macOS appearance.
+--colors=path:fg:green
 --colors=path:style:bold
---colors=line:fg:249,226,175
---colors=match:fg:243,139,168
+--colors=line:fg:yellow
+--colors=match:fg:red
 --colors=match:style:bold
---colors=column:fg:148,226,213
+--colors=column:fg:cyan

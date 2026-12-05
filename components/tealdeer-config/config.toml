@@ -1,9 +1,11 @@
 # ~/.config/tealdeer/config.toml
 # Tealdeer configuration — https://tealdeer-rs.github.io/tealdeer/config.html
 #
-# Colours are rgb tables, not hex strings: tealdeer accepts only its named
-# colours or { rgb = { r, g, b } }, and a hex string makes it refuse to start
-# with "unknown variant".
+# Colours are tealdeer's named ANSI colours, so they come from the terminal's
+# palette: Catppuccin Latte or Mocha in Rex, following the macOS appearance.
+# tealdeer accepts only those names or { rgb = { r, g, b } }; a hex string makes
+# it refuse to start with "unknown variant". The description keeps the
+# terminal's own foreground.
 
 [display]
 use_pager = true
@@ -18,18 +20,17 @@ auto_update_interval_hours = 720
 platforms = ["macos", "common", "all"]
 
 [style.command_name]
-foreground = { rgb = { r = 137, g = 180, b = 250 } }
+foreground = "blue"
 bold = true
 
 [style.description]
-foreground = { rgb = { r = 205, g = 214, b = 244 } }
 
 [style.example_text]
-foreground = { rgb = { r = 148, g = 226, b = 213 } }
+foreground = "cyan"
 
 [style.example_code]
-foreground = { rgb = { r = 166, g = 227, b = 161 } }
+foreground = "green"
 
 [style.example_variable]
-foreground = { rgb = { r = 148, g = 226, b = 213 } }
+foreground = "cyan"
 underline = true
