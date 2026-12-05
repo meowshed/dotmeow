@@ -33,6 +33,36 @@ end
 local DIRECTIONS = { h = "left", j = "down", k = "up", l = "right" }
 
 -- ============================================================================
+-- RESUME
+-- ============================================================================
+-- After a reboot Rex reopens a program only when a rule trusts the command it
+-- reported. meowvim's nvim-osc7577 reports `nvim -S <session>`; -S runs the
+-- file as a script, so the rule trusts session files in its directory only.
+-- Claude Code and pi report for themselves and have built-in rules, and fish
+-- comes back as the shell.
+local STATE = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+rex.set("resume.trust.nvim", {
+  command = { "nvim", "-S", rex.match.under(STATE .. "/nvim/osc7577") },
+  flags = { ["-S"] = { "drop", values = 1 } },
+})
+
+-- Codex and OpenCode report nothing yet, so Rex detects them in the foreground
+-- and reopens the latest conversation in the pane's directory. Two panes in
+-- one directory both get that same one. Only a bare `codex` or `opencode` is
+-- detected; one started with flags or arguments comes back as a shell.
+rex.set("resume.trust.codex_last", {
+  command = { "codex" },
+  run = { "codex", "resume", "--last" },
+  detect = true,
+})
+-- OpenCode's npm package runs a native binary named opencode.exe.
+rex.set("resume.trust.opencode_continue", {
+  command = { "opencode.exe" },
+  run = { "opencode", "--continue" },
+  detect = true,
+})
+
+-- ============================================================================
 -- PANES
 -- ============================================================================
 -- vim-rex-navigator moves focus, moves and resizes panes, and closes them, and
