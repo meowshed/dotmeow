@@ -14,6 +14,8 @@
 #     ~/.ssh/config includes it, so this runs after ssh-config.
 #   - Remote Control, which the worktree pickers and `rex do` against the app
 #     need. Rex.app reads it when it starts.
+#   - A login item that starts Rex.app with no window, so after a reboot the
+#     server is back and restores every session before you open a window.
 #   - Rex's skill for Claude Code, Codex, OpenCode and Pi. claude-code-config's
 #     settings.json already carries Rex's SessionStart hook, so `rex skill
 #     setup` finds it current and never writes through that symlink.
@@ -73,6 +75,21 @@ def _plugin(ctx, name, url, commit):
         if r.exit_code != 0:
             fail("rex-config: %s has no commit %s: %s" % (name, commit, r.stderr))
 
+_LOGIN_ITEM = """
+tell application "System Events"
+    if not (exists login item "Rex") then
+        make login item at end with properties {path:"/Applications/Rex.app", hidden:true}
+    end if
+end tell
+"""
+
+# Adds Rex.app to the login items once. macOS asks once for permission to
+# control System Events.
+def _login_item(ctx):
+    r = ctx.run("osascript", ["-e", _LOGIN_ITEM])
+    if r.exit_code != 0:
+        ctx.log("rex-config: adding Rex to login items failed: " + r.stderr.strip())
+
 def install(ctx):
     ctx.mkdir(_rex_dir(ctx))
     ctx.link_file("init.lua", _rex_dir(ctx) + "/init.lua")
@@ -87,6 +104,8 @@ def install(ctx):
         _plugin(ctx, name, url, commit)
 
     ctx.run("defaults", ["write", "com.superlogical.rex", "rex.client.remoteControl", "-bool", "true"])
+    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.showsWindowOnLaunch", "-bool", "false"])
+    _login_item(ctx)
 
     r = ctx.run(_REX, ["terminfo", "setup", "--autostart=false"])
     if r.exit_code != 0:
@@ -132,3 +151,4 @@ def uninstall(ctx):
         ctx.remove_symlink(_themes_dir(ctx) + "/" + theme)
     ctx.rmdir(_themes_dir(ctx))
     ctx.run("rm", ["-rf", _plugins_dir(ctx)])
+    ctx.run("osascript", ["-e", 'tell application "System Events" to delete (login items whose name is "Rex")'])
