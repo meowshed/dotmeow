@@ -16,7 +16,8 @@
 #     need. Rex.app reads it when it starts.
 #   - A login item that starts Rex.app with no window, so after a reboot the
 #     server is back and restores every session before you open a window.
-#   - Rex's skill for Claude Code, Codex, OpenCode and Pi. claude-code-config's
+#   - Rex's skill for Claude Code, Codex, OpenCode and Pi, with session naming
+#     on, so an agent labels its Rex session after its task. claude-code-config's
 #     settings.json already carries Rex's SessionStart hook, so `rex skill
 #     setup` finds it current and never writes through that symlink.
 #   - pi-rex-agents, which runs pi subagents in Rex panes and tabs.
@@ -111,7 +112,7 @@ def install(ctx):
     if r.exit_code != 0:
         ctx.log("rex-config: `rex terminfo setup` failed: " + r.stderr.strip())
 
-    r = ctx.run(_REX, ["skill", "setup", "--autostart=false"])
+    r = ctx.run(_REX, ["skill", "setup", "--session-naming", "--autostart=false"])
     if r.exit_code != 0:
         ctx.log("rex-config: `rex skill setup` failed: " + r.stderr.strip())
 
