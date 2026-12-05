@@ -1,7 +1,6 @@
 # ~/.config/fish/conf.d/25-terminal-title.fish
 # Sets the terminal window/tab title to a git-aware CWD.
-# Works in Ghostty, iTerm2, WezTerm, and any OSC-2-capable terminal.
-# Independent of the multiplexer (tmux, zellij, or none).
+# Works in Rex, iTerm2, WezTerm, and any OSC-2-capable terminal.
 #
 # Format: "repo" at idle, "repo | cmd" while a command runs.
 # Uses the git repo root basename inside a repo; otherwise prompt_pwd.
@@ -32,18 +31,13 @@ function __title_format
     end
 end
 
-# Inside tmux, automatic-rename drives window naming (see post-tpm.conf in
-# tmux-config); OSC-2 titles from fish_title pass through and can override it.
-# Disable both hooks when running under tmux.
-if not set -q TMUX
-    # Window title shown in the OS title bar (all fish versions).
-    function fish_title
-        __title_format $argv
-    end
+# Window title shown in the OS title bar (all fish versions).
+function fish_title
+    __title_format $argv
+end
 
-    # Tab-strip title introduced in Fish 4.0; honored by Ghostty and other modern
-    # terminals that distinguish window title from tab title.
-    function fish_tab_title
-        __title_format $argv
-    end
+# Tab-strip title introduced in Fish 4.0; honored by terminals that distinguish
+# window title from tab title.
+function fish_tab_title
+    __title_format $argv
 end

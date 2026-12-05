@@ -3,7 +3,7 @@
 -- Copyright (c) 2025 Andrew Vasilyev <me@retran.me>
 --
 -- @file: components/rex-config/init.lua
--- @brief: Rex key bindings and actions (macOS), carried over from tmux-config.
+-- @brief: Rex key bindings and actions (macOS), carried over from tmux.
 --
 -- Rex reads this file from ~/.config/rex/init.lua; `rex config reload` applies
 -- it. Font, theme, padding and the Option key are app settings, kept by
@@ -66,7 +66,7 @@ rex.bind("ctrl+a>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+a>k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+a>l", "pane.focus", { direction = "right" })
 
--- Named for where the new pane lands, as in tmux-config.
+-- Named for where the new pane lands.
 rex.bind("ctrl+a>v", "pane.split", { direction = "right" })
 rex.bind("ctrl+a>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+a>s", "pane.split", { direction = "down" })

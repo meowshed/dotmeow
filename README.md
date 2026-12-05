@@ -6,7 +6,7 @@ A [meowctl](https://github.com/meowshed/meowctl) registry module that provides a
 
 Dotmeow is a single component (`dotmeow.star`) that declares dependencies on the entire meow stack:
 
-- **Terminal:** Rex, which replaces Ghostty and tmux
+- **Terminal:** Rex
 - **Shell:** fish, starship, zoxide, fzf
 - **Dev tools:** neovim, vscode, docker, worktrunk, gpg
 - **CLI utilities:** bat, eza, ripgrep, fd, btop, dust, duf, sd, jq, yq, dasel, miller, hyperfine, tokei, procs, xh, pandoc, ncdu, tealdeer, navi, gum, watchexec, direnv
@@ -15,7 +15,7 @@ Dotmeow is a single component (`dotmeow.star`) that declares dependencies on the
 - **Productivity:** typora, obsidian, drawio
 - **macOS extras:** hammerspoon, displayplacer
 - **Config components:** fish-config, git-config, rex-config, starship-config, bat-config, and more custom configs
-- **Opt-in components:** kubernetes, and tmux-config and ghostty-config for a machine that still uses tmux or Ghostty
+- **Opt-in components:** kubernetes
 
 ## Usage
 

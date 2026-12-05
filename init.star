@@ -10,12 +10,8 @@
 # Opt-in components live in components/ but are intentionally absent from the
 # `after` list below, so they install only when a machine asks for them:
 #
-#   kubernetes     — kubectl, kubectx, stern, helm, k9s
-#                    component("@dotmeow//components/kubernetes") in local.star
-#   tmux-config    — tmux, sesh and the tmux status bar, from before Rex
-#                    component("@dotmeow//components/tmux-config") in local.star
-#   ghostty-config — Ghostty and its config, from before Rex
-#                    component("@dotmeow//components/ghostty-config") in local.star
+#   kubernetes — kubectl, kubectx, stern, helm, k9s
+#                component("@dotmeow//components/kubernetes") in local.star
 
 after = [
     # --- stdlib tools ---
