@@ -5,17 +5,25 @@
 # components/rex-config.star
 #
 # platform: macos
-# after:    ["@stdlib//components/rex", "ssh-config"]
+# after:    ["@stdlib//components/rex", "ssh-config", "claude-code-config"]
 #
-# Links the Rex configuration into ~/.config/rex and installs Rex's terminfo
-# entry. Rex keeps font, theme and window settings in the app, so the Catppuccin
+# Links the Rex configuration into ~/.config/rex, clones the Rex plugins it
+# loads at pinned commits, and sets up Rex for terminals and agents:
+#
+#   - Rex's terminfo entry. `rex terminfo setup` writes the ssh guard only once
+#     ~/.ssh/config includes it, so this runs after ssh-config.
+#   - Remote Control, which the worktree pickers and `rex do` against the app
+#     need. Rex.app reads it when it starts.
+#   - Rex's skill for Claude Code, Codex, OpenCode and Pi. claude-code-config's
+#     settings.json already carries Rex's SessionStart hook, so `rex skill
+#     setup` finds it current and never writes through that symlink.
+#   - pi-rex-agents, which runs pi subagents in Rex panes and tabs.
+#
+# Rex keeps font, theme and window settings in the app, so the Catppuccin
 # themes are only linked: import them once with Settings > Themes > Import.
-#
-# `rex terminfo setup` writes the ssh guard only once ~/.ssh/config includes it,
-# so this runs after ssh-config, whose config carries the Include line.
 
 platforms = ["macos"]
-after = ["@stdlib//components/rex", "ssh-config"]
+after = ["@stdlib//components/rex", "ssh-config", "claude-code-config"]
 
 # The CLI Rex.app bundles. The one under Application Support exists only after
 # the app's first launch, and neither is on PATH outside a Rex terminal.
@@ -28,23 +36,73 @@ _THEMES = [
     "Catppuccin Mocha",
 ]
 
+# (directory, repository, commit). init.lua loads each from
+# ~/.config/rex/plugins/<directory>. Bump a commit to upgrade a plugin.
+_PLUGINS = [
+    ("vim-rex-navigator", "https://github.com/pankrashin/vim-rex-navigator", "54c07b13b47648a8767d5402897ca41c0f9902ed"),
+    ("rex-worktrunk", "https://github.com/haxybaxy/rex-worktrunk", "1ff9ba6fea2f31b37be23a028041abd49b0f42a5"),
+    ("rex-copy-mode", "https://github.com/CJNE/rex-copy-mode", "c749d983c6861813fe4ec08f0d6986832b203232"),
+    ("rex-thumbs", "https://github.com/chaosteil/rex-thumbs", "9ce32328986cd5a95263c71f649051306edba7e9"),
+    ("rex-fzf-url", "https://github.com/devert/rex-fzf-url", "a410d1f9f492f106f8ab0e392346427352cc0d1c"),
+    # Editor support only: .luarc.json points LuaLS at its definitions.
+    ("rex-types", "https://github.com/jocades/rex-types", "876e9d3531aa5a245c9eaa9b1c34ae0d818c13b9"),
+]
+
+_PI_AGENTS = "git:github.com/JohnWJ-co/pi-rex-agents@cecd9e58bac35299b3fc255530066af103bf4843"
+
 def _rex_dir(ctx):
     return ctx.home + "/.config/rex"
 
 def _themes_dir(ctx):
     return _rex_dir(ctx) + "/themes/catppuccin"
 
+def _plugins_dir(ctx):
+    return _rex_dir(ctx) + "/plugins"
+
+# Clones a plugin, or fetches it, and checks out its pinned commit.
+def _plugin(ctx, name, url, commit):
+    dst = _plugins_dir(ctx) + "/" + name
+    if not ctx.file_exists(dst + "/.git"):
+        r = ctx.run("git", ["clone", "--quiet", url, dst])
+        if r.exit_code != 0:
+            fail("rex-config: cloning %s failed: %s" % (name, r.stderr))
+    r = ctx.run("git", ["-C", dst, "checkout", "--quiet", "--detach", commit])
+    if r.exit_code != 0:
+        ctx.run("git", ["-C", dst, "fetch", "--quiet", "origin"])
+        r = ctx.run("git", ["-C", dst, "checkout", "--quiet", "--detach", commit])
+        if r.exit_code != 0:
+            fail("rex-config: %s has no commit %s: %s" % (name, commit, r.stderr))
+
 def install(ctx):
     ctx.mkdir(_rex_dir(ctx))
     ctx.link_file("init.lua", _rex_dir(ctx) + "/init.lua")
+    ctx.link_file(".luarc.json", _rex_dir(ctx) + "/.luarc.json")
 
     ctx.mkdir(_themes_dir(ctx))
     for theme in _THEMES:
         ctx.link_file("themes/" + theme, _themes_dir(ctx) + "/" + theme)
 
+    ctx.mkdir(_plugins_dir(ctx))
+    for name, url, commit in _PLUGINS:
+        _plugin(ctx, name, url, commit)
+
+    ctx.run("defaults", ["write", "com.superlogical.rex", "rex.client.remoteControl", "-bool", "true"])
+
     r = ctx.run(_REX, ["terminfo", "setup", "--autostart=false"])
     if r.exit_code != 0:
         ctx.log("rex-config: `rex terminfo setup` failed: " + r.stderr.strip())
+
+    r = ctx.run(_REX, ["skill", "setup", "--autostart=false"])
+    if r.exit_code != 0:
+        ctx.log("rex-config: `rex skill setup` failed: " + r.stderr.strip())
+
+    pi = ctx.which("pi")
+    if pi:
+        r = ctx.run(pi, ["install", _PI_AGENTS])
+        if r.exit_code != 0:
+            ctx.log("rex-config: `pi install` of pi-rex-agents failed: " + r.stderr.strip())
+    else:
+        ctx.log("rex-config: pi not found, pi-rex-agents not installed")
 
     # A server that isn't running reads the file when it starts.
     r = ctx.run(_REX, ["config", "reload", "--autostart=false"])
@@ -56,10 +114,10 @@ def upgrade(ctx):
 
 def verify(ctx):
     init = _rex_dir(ctx) + "/init.lua"
-    if not ctx.file_exists(init):
-        fail("rex-config: MISSING " + init)
-    for theme in _THEMES:
-        p = _themes_dir(ctx) + "/" + theme
+    paths = [init, _rex_dir(ctx) + "/.luarc.json"]
+    paths += [_themes_dir(ctx) + "/" + t for t in _THEMES]
+    paths += [_plugins_dir(ctx) + "/" + p[0] + "/.git" for p in _PLUGINS]
+    for p in paths:
         if not ctx.file_exists(p):
             fail("rex-config: MISSING " + p)
     r = ctx.run(_REX, ["config", "check", init])
@@ -69,6 +127,8 @@ def verify(ctx):
 
 def uninstall(ctx):
     ctx.remove_symlink(_rex_dir(ctx) + "/init.lua")
+    ctx.remove_symlink(_rex_dir(ctx) + "/.luarc.json")
     for theme in _THEMES:
         ctx.remove_symlink(_themes_dir(ctx) + "/" + theme)
     ctx.rmdir(_themes_dir(ctx))
+    ctx.run("rm", ["-rf", _plugins_dir(ctx)])

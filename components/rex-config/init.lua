@@ -3,11 +3,12 @@
 -- Copyright (c) 2025 Andrew Vasilyev <me@retran.me>
 --
 -- @file: components/rex-config/init.lua
--- @brief: Rex key bindings (macOS): Rex's defaults, with h/j/k/l beside arrows.
+-- @brief: Rex key bindings and plugins (macOS): Rex's defaults, with h/j/k/l
+--         beside the arrows.
 --
 -- Rex reads this file from ~/.config/rex/init.lua; `rex config reload` applies
--- it. Font, theme, padding and the Option key are app settings, kept by
--- Rex.app itself, so they aren't here.
+-- it. Font, theme, padding, the Option key and Remote Control are app
+-- settings, so they aren't here; rex-config's init.star sets Remote Control.
 --
 -- Every binding holds cmd. A terminal never sends cmd to its program, so none
 -- of these keys can shadow one that fish or nvim reads, such as ctrl+l, ctrl+k
@@ -16,19 +17,53 @@
 local TERMINAL = "com.superlogical.terminal"
 local SHELL = "com.superlogical.terminal.shell"
 
+-- rex-config's init.star clones each plugin here at a pinned commit.
+local PLUGINS = os.getenv("HOME") .. "/.config/rex/plugins/"
+
+-- Loads a plugin's file and returns its module, or nil when the plugin is
+-- missing or fails, so one broken plugin leaves the rest of the file working.
+local function plugin(path)
+  local ok, mod = pcall(dofile, PLUGINS .. path)
+  if ok then
+    return mod
+  end
+  return nil
+end
+
 local DIRECTIONS = { h = "left", j = "down", k = "up", l = "right" }
 
 -- ============================================================================
 -- PANES
 -- ============================================================================
--- Rex binds the arrows to these: focus alt+cmd, split shift+cmd, move
--- alt+shift+cmd. The h/j/k/l keys do the same. Resize has no default, so it
--- gets ctrl+cmd on both.
+-- vim-rex-navigator moves focus, moves and resizes panes, and closes them, and
+-- in an nvim pane hands the key to nvim first, which acts on its own windows
+-- and calls Rex at its edge. meowvim maps the same keys. Its setup unbinds
+-- Rex's arrow defaults for focus and move whatever keys it gets, so the loop
+-- below binds them again.
+local navigator = plugin("vim-rex-navigator/rex/vim-rex-navigator.lua")
+if navigator ~= nil then
+  navigator.setup({
+    focus_left = "alt+cmd+h",
+    focus_down = "alt+cmd+j",
+    focus_up = "alt+cmd+k",
+    focus_right = "alt+cmd+l",
+    move_left = "alt+shift+cmd+h",
+    move_down = "alt+shift+cmd+j",
+    move_up = "alt+shift+cmd+k",
+    move_right = "alt+shift+cmd+l",
+    resize_left = "ctrl+cmd+h",
+    resize_down = "ctrl+cmd+j",
+    resize_up = "ctrl+cmd+k",
+    resize_right = "ctrl+cmd+l",
+    close = "cmd+w",
+  })
+end
+
+-- Split has the arrows on shift+cmd by default; resize has no default.
 for key, direction in pairs(DIRECTIONS) do
-  rex.bind("alt+cmd+" .. key, "pane.focus", { direction = direction })
+  rex.bind("alt+cmd+" .. direction, "pane.focus", { direction = direction })
+  rex.bind("alt+shift+cmd+" .. direction, "pane.move", { direction = direction })
   rex.bind("shift+cmd+" .. key, "pane.split", { direction = direction })
-  rex.bind("alt+shift+cmd+" .. key, "pane.move", { direction = direction })
-  rex.bind("ctrl+cmd+" .. key, "pane.resize", { direction = direction })
   rex.bind("ctrl+cmd+" .. direction, "pane.resize", { direction = direction })
 end
 
@@ -72,3 +107,37 @@ rex.action({
 })
 
 rex.bind("alt+cmd+g", "lazygit_float")
+
+-- ============================================================================
+-- WORKTREES
+-- ============================================================================
+-- One session per worktree, through worktrunk; both pickers are in the
+-- command palette under "Worktree" too. They need Remote Control.
+local worktrunk = plugin("rex-worktrunk/init.lua")
+if worktrunk ~= nil then
+  worktrunk.setup({ base = "@" })
+  rex.bind("ctrl+cmd+g", "worktree")
+  rex.bind("ctrl+shift+cmd+g", "worktree_remove")
+end
+
+-- ============================================================================
+-- SCROLLBACK
+-- ============================================================================
+-- Rex's own copy mode stays on shift+cmd+c; this one opens the scrollback in
+-- nvim, with colours, search and visual selection.
+local copy_mode = plugin("rex-copy-mode/copy-mode.lua")
+if copy_mode ~= nil then
+  copy_mode.setup({ key = "alt+cmd+c" })
+end
+
+-- Letter hints over the URLs, paths and hashes on screen, as tmux-thumbs did.
+local thumbs = plugin("rex-thumbs/init.lua")
+if thumbs ~= nil then
+  thumbs.setup({ key = "cmd+alt+shift+c" })
+end
+
+-- Every URL in the pane's scrollback, in fzf, as tmux-fzf-url did.
+local fzf_url = plugin("rex-fzf-url/init.lua")
+if fzf_url ~= nil then
+  fzf_url.setup({ key = "cmd+u" })
+end
