@@ -1,11 +1,11 @@
 # components/btop-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-macos"]
+# after:    ["@stdlib//components/btop"]
 #
 # Links btop config and Catppuccin Mocha theme into ~/.config/btop/.
 
-after = ["@stdlib//bundles/modern-macos"]
+after = ["@stdlib//components/btop"]
 
 def install(ctx):
     d = ctx.home + "/.config/btop"

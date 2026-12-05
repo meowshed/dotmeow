@@ -1,7 +1,7 @@
 # components/skhd-config/init.star
 #
 # platforms: ["macos"]
-# after:     ["@stdlib//components/skhd", "@stdlib//bundles/modern-macos"]
+# after:     ["@stdlib//components/skhd", "@stdlib//components/rex"]
 #
 # Global Ctrl+Option hotkeys that open or focus an app, served by skhd.
 # macOS ships no global shortcut for any of these apps, so nothing is shadowed.
@@ -15,11 +15,11 @@
 # hotkey fires until it's granted.
 
 platforms = ["macos"]
-after = ["@stdlib//components/skhd", "@stdlib//bundles/modern-macos"]
+after = ["@stdlib//components/skhd", "@stdlib//components/rex"]
 
 # (key, app name as `open -a` takes it)
 _BINDINGS = [
-    ("t", "Ghostty"),
+    ("t", "Rex"),
     ("b", "Safari"),
     ("m", "Mail"),
     ("c", "Calendar"),

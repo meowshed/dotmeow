@@ -10,17 +10,27 @@
 # Opt-in components live in components/ but are intentionally absent from the
 # `after` list below, so they install only when a machine asks for them:
 #
-#   kubernetes — kubectl, kubectx, stern, helm, k9s
-#                component("@dotmeow//components/kubernetes") in local.star
+#   kubernetes     — kubectl, kubectx, stern, helm, k9s
+#                    component("@dotmeow//components/kubernetes") in local.star
+#   tmux-config    — tmux, sesh and the tmux status bar, from before Rex
+#                    component("@dotmeow//components/tmux-config") in local.star
+#   ghostty-config — Ghostty and its config, from before Rex
+#                    component("@dotmeow//components/ghostty-config") in local.star
 
 after = [
     # --- stdlib tools ---
-    "@stdlib//components/tmux",
-    "@stdlib//components/sesh",
+    "@stdlib//components/rex",
     "@stdlib//components/brew",
     "@stdlib//components/mise",
     "@stdlib//bundles/modern-shell",
-    "@stdlib//bundles/modern-macos",
+    # modern-macos without Ghostty, which Rex replaces
+    "@stdlib//components/keka",
+    "@stdlib//components/maccy",
+    "@stdlib//components/caffeine",
+    "@stdlib//components/mole",
+    "@stdlib//components/keynote",
+    "@stdlib//components/numbers",
+    "@stdlib//components/pages",
     "@stdlib//bundles/github",
     "@stdlib//components/displayplacer",
     "@stdlib//components/imagemagick",
@@ -81,10 +91,9 @@ after = [
     "ssh-config",
     "gh-config",
     "meowvim",
-    "tmux-config",
+    "rex-config",
     "starship-config",
     "bat-config",
-    "ghostty-config",
     "claude-code-config",
     "claude-desktop-config",
     "lazygit-config",
