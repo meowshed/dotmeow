@@ -10,8 +10,8 @@
 # Links the Rex configuration into ~/.config/rex, clones the Rex plugins it
 # loads at pinned commits, and sets up Rex for terminals and agents:
 #
-#   - Rex's terminfo entry. `rex terminfo setup` writes the ssh guard only once
-#     ~/.ssh/config includes it, so this runs after ssh-config.
+#   - Rex's terminfo entry. `rex terminfo setup` writes the ssh guard only into
+#     a ~/.ssh/config it may edit, so this runs after ssh-config writes one.
 #   - Remote Control, which the worktree pickers and `rex do` against the app
 #     need. Rex.app reads it when it starts.
 #   - A login item that starts Rex.app with no window, so after a reboot the
