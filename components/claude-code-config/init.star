@@ -69,12 +69,17 @@ def install(ctx):
     _link_managed(ctx)
     ctx.log("claude-code-config: linked settings.json, CLAUDE.md, statusline.sh, personal profile, fish wrappers")
 
-    if ctx.file_exists(_aws_overlay(ctx)):
+    # A "no" is kept in ctx.state_dir, because a module update runs install
+    # again and would ask every time.
+    declined = ctx.state_dir + "/bedrock-declined"
+    if ctx.file_exists(_aws_overlay(ctx)) or ctx.file_exists(declined):
         return
 
     ans = ctx.prompt("Add a Claude Code profile for Amazon Bedrock? (y/N)").lower().strip()
     if ans not in ["y", "yes"]:
-        ctx.log("claude-code-config: Bedrock profile skipped (declined)")
+        ctx.mkdir(ctx.state_dir)
+        ctx.write_file(declined, "")
+        ctx.log("claude-code-config: Bedrock profile skipped (declined); delete " + declined + " to be asked again")
         return
 
     region = ctx.prompt("AWS region for Bedrock").strip()
