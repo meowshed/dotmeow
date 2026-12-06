@@ -6,19 +6,29 @@
 # LaunchAgent (RunAtLoad). Plain swap only — no tap-for-Escape; that needs
 # Karabiner-Elements (@stdlib//components/karabiner_elements).
 #
-# Prompts on install; declining installs nothing and `upgrade` will not
-# re-prompt on later applies (absence of the plist is treated as "declined").
+# Asks once. An install with the LaunchAgent already in place relinks it
+# without asking, and a "no" is kept in ctx.state_dir, so a module update,
+# which runs install again, asks nothing either. Delete that file to be asked
+# again.
 
 platforms = ["macos"]
 
 def _dest(ctx):
     return ctx.home + "/Library/LaunchAgents/org.dotmeow.capslock-control.plist"
 
+def _declined(ctx):
+    return ctx.state_dir + "/declined"
+
 def install(ctx):
-    ans = ctx.prompt("Remap Caps Lock to Left Control? (y/N)").lower().strip()
-    if ans not in ["y", "yes"]:
-        ctx.log("capslock-control: skipped (declined)")
+    if ctx.file_exists(_declined(ctx)):
         return
+    if not ctx.file_exists(_dest(ctx)):
+        ans = ctx.prompt("Remap Caps Lock to Left Control? (y/N)").lower().strip()
+        if ans not in ["y", "yes"]:
+            ctx.mkdir(ctx.state_dir)
+            ctx.write_file(_declined(ctx), "")
+            ctx.log("capslock-control: skipped (declined); delete " + _declined(ctx) + " to be asked again")
+            return
 
     d = ctx.home + "/Library/LaunchAgents"
     ctx.mkdir(d)
