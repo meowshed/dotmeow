@@ -21,12 +21,14 @@
 #     settings.json already carries Rex's SessionStart hook, so `rex skill
 #     setup` finds it current and never writes through that symlink.
 #   - pi-rex-agents, which runs pi subagents in Rex panes and tabs.
-#
-# Rex keeps font, theme and window settings in the app, so the Catppuccin
-# themes are only linked: import them once with Settings > Themes > Import.
+#   - The terminal font and a dark appearance, written to Rex.app's defaults.
+#   - The Catppuccin themes, Mocha for dark and Latte for light. Rex stores an
+#     imported theme under a generated ID, so they go through Rex.app's own
+#     actions, which need the app running. With the app closed the apply logs
+#     a note, and the next apply with it open finishes the job.
 
 platforms = ["macos"]
-after = ["@stdlib//components/rex", "ssh-config", "claude-code-config"]
+after = ["@stdlib//components/rex", "@stdlib//components/fonts", "ssh-config", "claude-code-config"]
 
 # The CLI Rex.app bundles. The one under Application Support exists only after
 # the app's first launch, and neither is on PATH outside a Rex terminal.
@@ -38,6 +40,14 @@ _THEMES = [
     "Catppuccin Macchiato",
     "Catppuccin Mocha",
 ]
+
+# The palette for each appearance. Rex takes only a light theme for light.
+_DARK_THEME = "Catppuccin Mocha"
+_LIGHT_THEME = "Catppuccin Latte"
+
+# @stdlib//components/fonts installs it.
+_FONT = "JetBrainsMono Nerd Font Mono"
+_FONT_SIZE = "14"
 
 # (directory, repository, commit). init.lua loads each from
 # ~/.config/rex/plugins/<directory>. Bump a commit to upgrade a plugin.
@@ -91,6 +101,25 @@ def _login_item(ctx):
     if r.exit_code != 0:
         ctx.log("rex-config: adding Rex to login items failed: " + r.stderr.strip())
 
+# Sets a theme palette, importing the theme first when Rex doesn't have it.
+# Setting a palette fails for a name Rex doesn't know, so a theme already
+# imported is never imported twice. Returns False when Rex.app is unreachable.
+def _palette(ctx, mode, theme):
+    setting = "client.setting.themes.%s.palette" % mode
+    r = ctx.run(_REX, ["do", "--autostart=false", setting, "value=" + theme])
+    if r.exit_code == 0:
+        return True
+    path = _themes_dir(ctx) + "/" + theme
+    r = ctx.run(_REX, ["do", "--autostart=false", "client.theme.import", "path=" + path])
+    if r.exit_code != 0:
+        return False
+    r = ctx.run(_REX, ["do", "--autostart=false", setting, "value=" + theme])
+    return r.exit_code == 0
+
+def _themes(ctx):
+    if not (_palette(ctx, "dark", _DARK_THEME) and _palette(ctx, "light", _LIGHT_THEME)):
+        ctx.log("rex-config: Rex.app isn't running, so the Catppuccin themes aren't set; open Rex and apply again")
+
 def install(ctx):
     ctx.mkdir(_rex_dir(ctx))
     ctx.link_file("init.lua", _rex_dir(ctx) + "/init.lua")
@@ -106,6 +135,9 @@ def install(ctx):
 
     ctx.run("defaults", ["write", "com.superlogical.rex", "rex.client.remoteControl", "-bool", "true"])
     ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.showsWindowOnLaunch", "-bool", "false"])
+    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.terminalFontName", "-string", _FONT])
+    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.terminalFontPointSize", "-float", _FONT_SIZE])
+    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.appearance", "-string", "dark"])
     _login_item(ctx)
 
     r = ctx.run(_REX, ["terminfo", "setup", "--autostart=false"])
@@ -128,6 +160,8 @@ def install(ctx):
     r = ctx.run(_REX, ["config", "reload", "--autostart=false"])
     if r.exit_code == 0:
         ctx.log("rex-config: reloaded the running Rex server")
+
+    _themes(ctx)
 
 def upgrade(ctx):
     install(ctx)
