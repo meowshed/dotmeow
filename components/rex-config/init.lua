@@ -30,6 +30,25 @@ local function plugin(path)
   return nil
 end
 
+-- Runs a plugin's setup and returns true when it succeeds. A failure is
+-- logged rather than raised, because a raised error stops the server reading
+-- the rest of this file and takes every binding below it down too.
+local function setup(name, mod, options)
+  if mod == nil then
+    return false
+  end
+  local ok, err = pcall(mod.setup, options)
+  if not ok then
+    rex.log("error", name .. ": setup failed: " .. tostring(err))
+  end
+  return ok
+end
+
+-- The server can start without mise's PATH, so programs a plugin runs are
+-- given by path: mise's shims, and the CLI Rex.app bundles.
+local SHIMS = os.getenv("HOME") .. "/.local/share/mise/shims/"
+local REX = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+
 local DIRECTIONS = { h = "left", j = "down", k = "up", l = "right" }
 
 -- ============================================================================
@@ -70,24 +89,21 @@ rex.set("resume.trust.opencode_continue", {
 -- and calls Rex at its edge. meowvim maps the same keys. Its setup unbinds
 -- Rex's arrow defaults for focus and move whatever keys it gets, so the loop
 -- below binds them again.
-local navigator = plugin("vim-rex-navigator/rex/vim-rex-navigator.lua")
-if navigator ~= nil then
-  navigator.setup({
-    focus_left = "alt+cmd+h",
-    focus_down = "alt+cmd+j",
-    focus_up = "alt+cmd+k",
-    focus_right = "alt+cmd+l",
-    move_left = "alt+shift+cmd+h",
-    move_down = "alt+shift+cmd+j",
-    move_up = "alt+shift+cmd+k",
-    move_right = "alt+shift+cmd+l",
-    resize_left = "ctrl+cmd+h",
-    resize_down = "ctrl+cmd+j",
-    resize_up = "ctrl+cmd+k",
-    resize_right = "ctrl+cmd+l",
-    close = "cmd+w",
-  })
-end
+setup("vim-rex-navigator", plugin("vim-rex-navigator/rex/vim-rex-navigator.lua"), {
+  focus_left = "alt+cmd+h",
+  focus_down = "alt+cmd+j",
+  focus_up = "alt+cmd+k",
+  focus_right = "alt+cmd+l",
+  move_left = "alt+shift+cmd+h",
+  move_down = "alt+shift+cmd+j",
+  move_up = "alt+shift+cmd+k",
+  move_right = "alt+shift+cmd+l",
+  resize_left = "ctrl+cmd+h",
+  resize_down = "ctrl+cmd+j",
+  resize_up = "ctrl+cmd+k",
+  resize_right = "ctrl+cmd+l",
+  close = "cmd+w",
+})
 
 -- Split has the arrows on shift+cmd by default; resize has no default.
 for key, direction in pairs(DIRECTIONS) do
@@ -202,9 +218,7 @@ rex.bind("alt+cmd+d", "docker_shell")
 -- ============================================================================
 -- One session per worktree, through worktrunk; both pickers are in the
 -- command palette under "Worktree" too. They need Remote Control.
-local worktrunk = plugin("rex-worktrunk/init.lua")
-if worktrunk ~= nil then
-  worktrunk.setup({ base = "@" })
+if setup("rex-worktrunk", plugin("rex-worktrunk/init.lua"), { base = "@" }) then
   rex.bind("ctrl+cmd+g", "worktree")
   rex.bind("ctrl+shift+cmd+g", "worktree_remove")
 end
@@ -214,19 +228,14 @@ end
 -- ============================================================================
 -- Rex's own copy mode stays on shift+cmd+c; this one opens the scrollback in
 -- nvim, with colours, search and visual selection.
-local copy_mode = plugin("rex-copy-mode/copy-mode.lua")
-if copy_mode ~= nil then
-  copy_mode.setup({ key = "alt+cmd+c" })
-end
+setup("rex-copy-mode", plugin("rex-copy-mode/copy-mode.lua"), {
+  key = "alt+cmd+c",
+  nvim = SHIMS .. "nvim",
+  rex = REX,
+})
 
 -- Letter hints over the URLs, paths and hashes on screen, as tmux-thumbs did.
-local thumbs = plugin("rex-thumbs/init.lua")
-if thumbs ~= nil then
-  thumbs.setup({ key = "cmd+alt+shift+c" })
-end
+setup("rex-thumbs", plugin("rex-thumbs/init.lua"), { key = "cmd+alt+shift+c" })
 
 -- Every URL in the pane's scrollback, in fzf, as tmux-fzf-url did.
-local fzf_url = plugin("rex-fzf-url/init.lua")
-if fzf_url ~= nil then
-  fzf_url.setup({ key = "cmd+u" })
-end
+setup("rex-fzf-url", plugin("rex-fzf-url/init.lua"), { key = "cmd+u" })
