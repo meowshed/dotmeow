@@ -19,6 +19,19 @@ def _dest(ctx):
 def _declined(ctx):
     return ctx.state_dir + "/declined"
 
+_LABEL = "org.dotmeow.capslock-control"
+
+# Loads the LaunchAgent, unloading it first when it is already loaded, because
+# `launchctl load` on a loaded agent fails with "Input/output error".
+def _load(ctx, dest):
+    if ctx.run("launchctl", ["list", _LABEL]).exit_code == 0:
+        ctx.run("launchctl", ["unload", dest])
+    r = ctx.run("launchctl", ["load", dest])
+    if r.exit_code != 0:
+        ctx.log("capslock-control: loading the LaunchAgent failed: " + r.stderr.strip())
+        return False
+    return True
+
 def install(ctx):
     if ctx.file_exists(_declined(ctx)):
         return
@@ -34,20 +47,19 @@ def install(ctx):
     ctx.mkdir(d)
     dest = _dest(ctx)
     ctx.link_file("org.dotmeow.capslock-control.plist", dest)
-    ctx.run("launchctl", ["load", dest])
-    ctx.log("capslock-control: loaded LaunchAgent")
+    if _load(ctx, dest):
+        ctx.log("capslock-control: loaded LaunchAgent")
 
 def upgrade(ctx):
     dest = _dest(ctx)
     if not ctx.file_exists(dest):
         # Declined at install time; don't nag on every apply.
         return
-    ctx.run("launchctl", ["unload", dest])
     d = ctx.home + "/Library/LaunchAgents"
     ctx.mkdir(d)
     ctx.link_file("org.dotmeow.capslock-control.plist", dest)
-    ctx.run("launchctl", ["load", dest])
-    ctx.log("capslock-control: reloaded LaunchAgent")
+    if _load(ctx, dest):
+        ctx.log("capslock-control: reloaded LaunchAgent")
 
 def verify(ctx):
     dest = _dest(ctx)
