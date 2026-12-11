@@ -46,7 +46,7 @@ _DARK_THEME = "Catppuccin Mocha"
 _LIGHT_THEME = "Catppuccin Latte"
 
 # @stdlib//components/fonts installs it.
-_FONT = "JetBrainsMono Nerd Font Mono"
+_FONT = "Maple Mono NF"
 _FONT_SIZE = "14"
 
 # (directory, repository, commit). init.lua loads each from
