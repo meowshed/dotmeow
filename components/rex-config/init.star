@@ -21,7 +21,8 @@
 #     settings.json already carries Rex's SessionStart hook, so `rex skill
 #     setup` finds it current and never writes through that symlink.
 #   - pi-rex-agents, which runs pi subagents in Rex panes and tabs.
-#   - The terminal font and a dark appearance, written to Rex.app's defaults.
+#   - The terminal font, appearance, layout, input, server and update defaults
+#     written to Rex.app's user defaults.
 #   - The Catppuccin themes, Mocha for dark and Latte for light. Rex stores an
 #     imported theme under a generated ID, so they go through Rex.app's own
 #     actions, which need the app running. With the app closed the apply logs
@@ -48,6 +49,48 @@ _LIGHT_THEME = "Catppuccin Latte"
 # @stdlib//components/fonts installs it.
 _FONT = "Maple Mono NF"
 _FONT_SIZE = "14"
+
+# Portable Rex.app user defaults (key, defaults-type, value). Transient window
+# frames, generated theme IDs and per-machine sync state are left to Rex.app.
+_DEFAULTS = [
+    # Client, server and updates
+    ("rex.client.remoteControl", "-bool", "true"),
+    ("rex.agents.names-sessions", "-bool", "true"),
+    ("rex.server.automatic-restart-enabled", "-bool", "true"),
+    ("rex.server.block-plugin-reload-enabled", "-bool", "false"),
+    ("rex.server.run-mode", "-string", "bundled"),
+    ("SUAutomaticallyUpdate", "-bool", "true"),
+    ("SUEnableAutomaticChecks", "-bool", "true"),
+    # Window, tabs, sidebar and panes
+    ("Workspace.showsWindowOnLaunch", "-bool", "false"),
+    ("Workspace.appearance", "-string", "dark"),
+    ("Workspace.interfaceStyle", "-string", "blendTheme"),
+    ("Workspace.tabStyle", "-string", "vertical"),
+    ("Workspace.tabBarEdge", "-string", "top"),
+    ("Workspace.tabsFillAvailableSpace", "-bool", "true"),
+    ("Workspace.tabIconColorMode", "-string", "always"),
+    ("Workspace.tabIconCount", "-int", "3"),
+    ("Workspace.tabIconTintMode", "-string", "off"),
+    ("Workspace.sidebarPosition", "-string", "left"),
+    ("Workspace.sidebarShowsActivity", "-bool", "false"),
+    ("Workspace.paneDensity", "-string", "comfortable"),
+    ("Workspace.paneHeaderVisibility", "-string", "always"),
+    ("Workspace.showsPaneHeaders", "-bool", "true"),
+    ("Workspace.toolbarBehavior", "-string", "onHover"),
+    ("Workspace.activityGrouping", "-string", "priority"),
+    ("Workspace.shellIconTheme", "-string", "default"),
+    # Terminal rendering and input
+    ("Workspace.terminalFontName", "-string", _FONT),
+    ("Workspace.terminalFontPointSize", "-float", _FONT_SIZE),
+    ("Workspace.terminalFontSmoothing", "-bool", "false"),
+    ("Workspace.terminalCursorStyle", "-string", "block"),
+    ("Workspace.cursorShadersEnabled", "-bool", "false"),
+    ("Workspace.terminalOptionKeyBehavior", "-string", "leftActsAsAlt"),
+    ("Workspace.terminalSmoothScrolling", "-bool", "true"),
+    ("Workspace.terminalUseThemePalette", "-bool", "false"),
+    ("Workspace.terminalUsesDisplayP3", "-bool", "false"),
+    ("Workspace.launchKeyboardLayoutID", "-string", "com.apple.keylayout.ABC"),
+]
 
 # (directory, repository, commit). init.lua loads each from
 # ~/.config/rex/plugins/<directory>. Bump a commit to upgrade a plugin.
@@ -133,11 +176,8 @@ def install(ctx):
     for name, url, commit in _PLUGINS:
         _plugin(ctx, name, url, commit)
 
-    ctx.run("defaults", ["write", "com.superlogical.rex", "rex.client.remoteControl", "-bool", "true"])
-    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.showsWindowOnLaunch", "-bool", "false"])
-    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.terminalFontName", "-string", _FONT])
-    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.terminalFontPointSize", "-float", _FONT_SIZE])
-    ctx.run("defaults", ["write", "com.superlogical.rex", "Workspace.appearance", "-string", "dark"])
+    for key, kind, value in _DEFAULTS:
+        ctx.run("defaults", ["write", "com.superlogical.rex", key, kind, value])
     _login_item(ctx)
 
     r = ctx.run(_REX, ["terminfo", "setup", "--autostart=false"])
