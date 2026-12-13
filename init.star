@@ -16,6 +16,7 @@
 after = [
     # --- stdlib tools ---
     "@stdlib//components/rex",
+    "@stdlib//components/terminal-browser",
     "@stdlib//components/brew",
     "@stdlib//components/mise",
     "@stdlib//bundles/modern-shell",
