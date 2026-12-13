@@ -1,0 +1,122 @@
+# components/antigravity-cli-config
+#
+# platforms: ["macos", "linux"]
+# after:     ["@stdlib//components/antigravity-cli"]
+#
+# Opinionated, secret-free user config for the Google Antigravity CLI (`agy`):
+#   settings.json — merged into ~/.gemini/antigravity-cli/settings.json so
+#                   machine-specific keys such as trustedWorkspaces and model
+#                   selection are preserved.
+#   config.json   — merged into ~/.gemini/config/config.json to enable managed
+#                   plugins (such as swarm) without dropping local toggles.
+#   AGENTS.md     — linked into ~/.gemini/config/AGENTS.md for global
+#                   environment instructions (fish, Rex, Neovim).
+
+platforms = ["macos", "linux"]
+after = ["@stdlib//components/antigravity-cli"]
+
+def _cli_dir(ctx):
+    return ctx.home + "/.gemini/antigravity-cli"
+
+def _config_dir(ctx):
+    return ctx.home + "/.gemini/config"
+
+def _settings_path(ctx):
+    return _cli_dir(ctx) + "/settings.json"
+
+def _config_path(ctx):
+    return _config_dir(ctx) + "/config.json"
+
+def _agents_path(ctx):
+    return _config_dir(ctx) + "/AGENTS.md"
+
+def _read_json(ctx, path):
+    if not ctx.file_exists(path):
+        return {}
+    raw = ctx.read_file(path).strip()
+    return json.decode(raw) if raw else {}
+
+def _merge_settings(ctx):
+    managed = json.decode(ctx.read_file(ctx.component_dir + "/settings.json"))
+    path = _settings_path(ctx)
+    config = _read_json(ctx, path)
+
+    perms = config.get("permissions", {})
+    allow = list(perms.get("allow", []))
+    for entry in managed.get("permissions", {}).get("allow", []):
+        if entry not in allow:
+            allow.append(entry)
+    perms["allow"] = allow
+    config["permissions"] = perms
+
+    ctx.mkdir(_cli_dir(ctx))
+    ctx.write_file(path, json.indent(json.encode(config), indent = "  ") + "\n")
+
+def _merge_config(ctx):
+    managed = json.decode(ctx.read_file(ctx.component_dir + "/config.json"))
+    path = _config_path(ctx)
+    config = _read_json(ctx, path)
+
+    plugins = config.get("plugins", {})
+    for name, settings in managed.get("plugins", {}).items():
+        existing = plugins.get(name, {})
+        for key, value in settings.items():
+            existing[key] = value
+        plugins[name] = existing
+    config["plugins"] = plugins
+
+    ctx.mkdir(_config_dir(ctx))
+    ctx.write_file(path, json.indent(json.encode(config), indent = "  ") + "\n")
+
+def install(ctx):
+    _merge_settings(ctx)
+    _merge_config(ctx)
+    ctx.mkdir(_config_dir(ctx))
+    ctx.link_file("AGENTS.md", _agents_path(ctx))
+    ctx.log("antigravity-cli-config: merged settings.json and config.json, linked AGENTS.md")
+
+def upgrade(ctx):
+    install(ctx)
+
+def verify(ctx):
+    ok = True
+
+    if not ctx.file_exists(_agents_path(ctx)):
+        ctx.log("antigravity-cli-config: MISSING " + _agents_path(ctx))
+        ok = False
+
+    settings_path = _settings_path(ctx)
+    if not ctx.file_exists(settings_path):
+        ctx.log("antigravity-cli-config: MISSING " + settings_path)
+        ok = False
+    else:
+        managed_settings = json.decode(ctx.read_file(ctx.component_dir + "/settings.json"))
+        allow = _read_json(ctx, settings_path).get("permissions", {}).get("allow", [])
+        for entry in managed_settings.get("permissions", {}).get("allow", []):
+            if entry not in allow:
+                ctx.log("antigravity-cli-config: MISSING permission " + entry)
+                ok = False
+
+    config_path = _config_path(ctx)
+    if not ctx.file_exists(config_path):
+        ctx.log("antigravity-cli-config: MISSING " + config_path)
+        ok = False
+    else:
+        managed_config = json.decode(ctx.read_file(ctx.component_dir + "/config.json"))
+        plugins = _read_json(ctx, config_path).get("plugins", {})
+        for name, settings in managed_config.get("plugins", {}).items():
+            existing = plugins.get(name, {})
+            for key, value in settings.items():
+                if existing.get(key) != value:
+                    ctx.log("antigravity-cli-config: plugin %s.%s differs" % (name, key))
+                    ok = False
+
+    if ok:
+        ctx.log("antigravity-cli-config: OK")
+
+def uninstall(ctx):
+    ctx.remove_symlink(_agents_path(ctx))
+
+    # settings.json and config.json hold per-machine user state (such as
+    # trustedWorkspaces); leave them in place.
+    ctx.log("antigravity-cli-config: removed AGENTS.md symlink")

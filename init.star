@@ -85,6 +85,7 @@ after = [
     "rex-config",
     "starship-config",
     "bat-config",
+    "antigravity-cli-config",
     "claude-code-config",
     "claude-desktop-config",
     "lazygit-config",
