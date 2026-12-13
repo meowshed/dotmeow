@@ -41,6 +41,7 @@ after = [
     "@stdlib//components/drawio",
     "@stdlib//components/tree_sitter",
     "@stdlib//components/copilot_language_server",
+    "@stdlib//components/antigravity-cli",
     "@stdlib//components/claude-code",
     "@stdlib//components/claude-desktop",
     "@stdlib//components/fonts",
