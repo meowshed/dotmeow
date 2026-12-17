@@ -235,8 +235,12 @@ end
 -- ============================================================================
 -- SCROLLBACK
 -- ============================================================================
--- Rex's own copy mode stays on shift+cmd+c; this one opens the scrollback in
--- nvim, with colours, search and visual selection.
+-- Rex's own copy mode, also on ctrl+cmd+c: Maccy takes shift+cmd+c, its
+-- default, as a global hotkey before Rex sees it.
+rex.bind("ctrl+cmd+c", "pane.copy_mode.enter")
+
+-- This one opens the scrollback in nvim, with colours, search and visual
+-- selection.
 setup("rex-copy-mode", plugin("rex-copy-mode/copy-mode.lua"), {
   key = "alt+cmd+c",
   nvim = mise_which("nvim"),
