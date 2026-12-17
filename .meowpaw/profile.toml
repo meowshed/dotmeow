@@ -1,0 +1,4 @@
+# Verification stages for meow-checks.
+[stages]
+# Validates every component's .star file.
+check = "meowctl check ."
