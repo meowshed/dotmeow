@@ -20,11 +20,16 @@ fi
 # Home-relative display path.
 disp=${dir/#$HOME/\~}
 
-# Git branch + dirty flag (silent outside a repo).
+# Git branch + dirty flag (silent outside a repo). The flag looks at tracked
+# files only, from the index's stat cache, and gives up after a second, so a
+# large tree can't hold up every refresh. A repo with no commits shows none.
 branch=$(git -C "$dir" branch --show-current 2>/dev/null)
 dirty=""
-if [ -n "$branch" ]; then
-  git -C "$dir" diff --quiet --ignore-submodules HEAD 2>/dev/null || dirty="*"
+if [ -n "$branch" ] && git -C "$dir" rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  limit=""
+  command -v timeout >/dev/null 2>&1 && limit="timeout 1"  # coreutils; not in macOS
+  changes=$($limit git -C "$dir" --no-optional-locks status --porcelain -uno --ignore-submodules 2>/dev/null | head -1)
+  [ -n "$changes" ] && dirty="*"
 fi
 
 # ANSI colours, so they come from the terminal's palette: Catppuccin Latte or

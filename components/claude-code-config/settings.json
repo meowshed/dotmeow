@@ -47,6 +47,7 @@
       "Read(~/.ssh/**)",
       "Read(~/.aws/**)",
       "Read(~/.config/gh/**)",
+      "Read(~/.cache/gh-token)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Bash(git push --force *)",
@@ -56,7 +57,18 @@
       "Bash(gh repo delete *)",
       "Bash(gh secret *)",
       "Bash(cargo publish *)",
-      "Bash(rm -rf *)"
+      "Bash(rm -rf *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch --delete --force *)",
+      "Bash(git stash clear *)",
+      "Bash(git stash drop *)",
+      "Bash(git switch --discard-changes *)",
+      "Bash(git switch -f *)",
+      "Bash(git switch --force *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -Rf *)",
+      "Bash(rm -r -f *)",
+      "Bash(rm -f -r *)"
     ],
     "defaultMode": "default"
   },

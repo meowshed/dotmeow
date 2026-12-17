@@ -1,7 +1,7 @@
 # components/claude-code-config
 #
 # platform: macos
-# after:    ["@stdlib//components/claude-code"]
+# after:    ["claude-cli"]
 #
 # Symlinks a secret-free Claude Code user config into ~/.claude:
 #   settings.json  — permissions (allow + deny), plugins and marketplaces,
@@ -40,7 +40,7 @@
 # that key to ~/.claude/profiles/aws.json when a run fails to resolve a model.
 
 platforms = ["macos"]
-after = ["@stdlib//components/claude-code"]
+after = ["claude-cli"]
 
 def _profiles_dir(ctx):
     return ctx.home + "/.claude/profiles"
