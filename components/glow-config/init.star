@@ -4,8 +4,10 @@
 # after:    ["@stdlib//components/glow"]
 #
 # Links glow config into ~/.config/glow/glow.yml and downloads the Catppuccin
-# Mocha and Latte glamour styles on first install. glow.yml names Mocha; the
-# fish function glow passes Latte when the macOS appearance is light.
+# Mocha and Latte glamour styles on first install. glow.yml names Mocha by its
+# path: glow reads a name that isn't built in as a path relative to the current
+# directory. The fish function glow passes Latte when the macOS appearance is
+# light.
 
 after = ["@stdlib//components/glow"]
 

@@ -9,6 +9,10 @@
 # the appearance stays dark.
 #
 # Runs after 00-environment, whose `meowctl shell` sets EZA_CONFIG_DIR.
+#
+# Interactive shells only: a `fish -c` child inherits the exported variables
+# from the shell that started it and has no prompt to follow a switch on.
+status is-interactive; or return
 
 function __dotmeow_appearance --on-event fish_prompt
     set -l mode dark

@@ -22,7 +22,9 @@ def install(ctx):
 def upgrade(ctx):
     dst = ctx.home + "/.config/nvim"
     # --ff-only fails if the remote was force-pushed; run `git fetch && git reset --hard @{u}` manually in that case.
-    ctx.run("git", ["-C", dst, "pull", "--ff-only"])
+    r = ctx.run("git", ["-C", dst, "pull", "--ff-only"])
+    if r.exit_code != 0:
+        ctx.log("meowvim: `git pull --ff-only` in %s failed, so it was not updated: %s" % (dst, r.stderr.strip()))
 
 def verify(ctx):
     dst = ctx.home + "/.config/nvim"

@@ -1,12 +1,12 @@
 # components/ripgrep-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-shell"]
+# after:    ["@stdlib//components/ripgrep"]
 #
 # Links ripgrep config into ~/.config/ripgrep/config.
 # Sets RIPGREP_CONFIG_PATH so ripgrep finds it (XDG path, not ~/.ripgreprc).
 
-after = ["@stdlib//bundles/modern-shell"]
+after = ["@stdlib//components/ripgrep"]
 
 def install(ctx):
     d = ctx.home + "/.config/ripgrep"

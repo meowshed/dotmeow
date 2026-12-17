@@ -40,7 +40,8 @@ if command -q bat
     function bathelp --description 'bat help renderer'
         command bat --plain --language=help $argv
     end
-    function help --description 'show command --help via bat'
+    # h, not help: fish's own help opens fish's documentation.
+    function h --description 'show command --help via bat'
         test (count $argv) -gt 0 || return 1
         $argv --help 2>&1 | command bat --plain --language=help
     end
@@ -49,30 +50,35 @@ end
 # ---------------------------------------------------------------------------
 # eza — replace ls and tree
 # ---------------------------------------------------------------------------
+# eza reads no file of default flags, so they are passed here. EZA_ICONS_AUTO
+# and TIME_STYLE are the two it does read from the environment.
 if command -q eza
+    set -gx EZA_ICONS_AUTO 1
+    set -gx TIME_STYLE long-iso
+    set -g __eza_flags --group-directories-first --header --group --binary --links --classify=auto
     function ls --wraps eza --description 'eza'
-        command eza $argv
+        command eza $__eza_flags $argv
     end
     function l --wraps eza --description 'eza -l'
-        command eza -l $argv
+        command eza $__eza_flags -l $argv
     end
     function la --wraps eza --description 'eza -la'
-        command eza -la $argv
+        command eza $__eza_flags -la $argv
     end
     function lai --wraps eza --description 'eza -la --no-git-ignore'
-        command eza -la --no-git-ignore $argv
+        command eza $__eza_flags -la --no-git-ignore $argv
     end
     function ll --wraps eza --description 'eza -l --git'
-        command eza -l --git $argv
+        command eza $__eza_flags -l --git $argv
     end
     function tree --wraps eza --description 'eza --tree'
-        command eza --tree $argv
+        command eza $__eza_flags --tree $argv
     end
     function lt --wraps eza --description 'eza --tree --level=2'
-        command eza --tree --level=2 $argv
+        command eza $__eza_flags --tree --level=2 $argv
     end
     function lta --wraps eza --description 'eza --tree --level=2 -a'
-        command eza --tree --level=2 -a $argv
+        command eza $__eza_flags --tree --level=2 -a $argv
     end
 end
 

@@ -27,6 +27,7 @@ local function plugin(path)
   if ok then
     return mod
   end
+  rex.log("error", path .. ": load failed: " .. tostring(mod))
   return nil
 end
 
@@ -48,6 +49,22 @@ end
 -- given by path: mise's shims, and the CLI Rex.app bundles.
 local SHIMS = os.getenv("HOME") .. "/.local/share/mise/shims/"
 local REX = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+
+-- The path of the binary a mise shim runs. A shim given as a layer's command
+-- with no shell exits at once with status 0 instead of starting its tool, so
+-- such a layer needs the binary itself. The path is read when this file loads:
+-- after `mise upgrade` and `mise prune` remove it, run `rex config reload`.
+-- When mise can't say, the shim is returned and the failure logged, because
+-- the layer will then close as soon as it opens.
+local function mise_which(tool)
+  local r = rex.exec({ "/opt/homebrew/bin/mise", "which", tool }, { timeout = 5 })
+  local path = r and r.ok and r.stdout:match("[^\r\n]+")
+  if path == nil then
+    rex.log("error", "mise which " .. tool .. " failed; a layer running it will close at once")
+    return SHIMS .. tool
+  end
+  return path
+end
 
 local DIRECTIONS = { h = "left", j = "down", k = "up", l = "right" }
 
@@ -226,11 +243,15 @@ end
 -- ============================================================================
 -- SCROLLBACK
 -- ============================================================================
--- Rex's own copy mode stays on shift+cmd+c; this one opens the scrollback in
--- nvim, with colours, search and visual selection.
+-- Rex's own copy mode, also on ctrl+cmd+c: Maccy takes shift+cmd+c, its
+-- default, as a global hotkey before Rex sees it.
+rex.bind("ctrl+cmd+c", "pane.copy_mode.enter")
+
+-- This one opens the scrollback in nvim, with colours, search and visual
+-- selection.
 setup("rex-copy-mode", plugin("rex-copy-mode/copy-mode.lua"), {
   key = "alt+cmd+c",
-  nvim = SHIMS .. "nvim",
+  nvim = mise_which("nvim"),
   rex = REX,
 })
 

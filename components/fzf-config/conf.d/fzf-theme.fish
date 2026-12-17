@@ -2,17 +2,13 @@
 # fzf — Catppuccin theme that follows the appearance, and UX defaults
 #
 # FZF_DEFAULT_OPTS sets colors and layout flags applied to every fzf call.
-# Per-binding opts (FZF_CTRL_T_OPTS, FZF_ALT_C_OPTS)
-# layer additional behavior on top without polluting the global opts.
+# fzf_fd_opts and fzf_preview_dir_cmd shape fzf.fish's directory search.
 #
 # Best practices followed:
 #   - No --preview in FZF_DEFAULT_OPTS (fzf docs: "DO NOT DO THIS")
 #   - No --ansi in FZF_DEFAULT_OPTS (slows initial scan)
-#   - bat used for file preview in CTRL-T (requires bat in PATH)
-#   - tree used for directory preview in ALT-C (requires eza/tree)
 #
-# Note: fzf completion and key bindings are initialized via the shell hook
-# emitted by fzf-config/init.star (`fzf --fish | source`), not here.
+# Key bindings come from fzf.fish, set in fish-config's zz-fzf-bindings.fish.
 
 if command -q fzf
     # Use fd as the default file lister: faster, .gitignore-aware, hidden-file-aware.
@@ -34,26 +30,10 @@ if command -q fzf
     end
     __fzf_colors
 
-    # CTRL-T: paste selected files/dirs onto the command line
-    # Preview with bat; skip .git and node_modules
-    if command -q bat
-        set -gx FZF_CTRL_T_OPTS "\
---walker-skip .git,node_modules,target,.cache \
---preview 'bat -n --color=always --line-range :200 {}' \
---bind 'ctrl-/:change-preview-window(down|hidden|)'"
-    else
-        set -gx FZF_CTRL_T_OPTS "\
---walker-skip .git,node_modules,target,.cache"
-    end
-
-    # ALT-C: cd into selected directory; tree preview via eza or tree
+    # fzf.fish's directory search: hidden files too, but not .git, and
+    # directories previewed as a two-level tree.
+    set -g fzf_fd_opts --hidden --exclude .git
     if command -q eza
-        set -gx FZF_ALT_C_OPTS "\
---walker-skip .git,node_modules,target,.cache \
---preview 'eza --tree --level=2 --color=always {}'"
-    else if command -q tree
-        set -gx FZF_ALT_C_OPTS "\
---walker-skip .git,node_modules,target,.cache \
---preview 'tree -C {} | head -100'"
+        set -g fzf_preview_dir_cmd eza --tree --level=2 --color=always
     end
 end

@@ -7,7 +7,9 @@ git_protocol: ssh
 editor:
 prompt: enabled
 prefer_editor_prompt: disabled
-pager: bat
+# Empty: gh then pages with $PAGER, which fish-config sets to less. bat's
+# --style would add line numbers and a STDIN header to `gh pr view`.
+pager:
 aliases:
     co: pr checkout
 http_unix_socket:

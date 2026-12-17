@@ -4,7 +4,10 @@
 .DS_Store
 .AppleDouble
 .LSOverride
-Icon
+# The custom-folder-icon file, Icon and a carriage return. The CR is written
+# twice because git strips one; a bare Icon matched any file or directory of
+# that name, such as src/components/Icon.
+Icon
 ._*
 .AppleDB
 .AppleDesktop
@@ -23,7 +26,6 @@ Temporary Items
 *.swp
 *.swo
 *~
-.vscode/
 .idea/
 *.sublime-workspace
 *.sublime-project
@@ -40,7 +42,8 @@ Session.vim
 *.pem
 *.key
 
-# Build artifacts
+# Build artifacts. Output directories such as dist/, build/ and target/ are left
+# to each repo's .gitignore: some repos commit them.
 *.o
 *.a
 *.so
@@ -48,9 +51,6 @@ Session.vim
 *.pyc
 __pycache__/
 node_modules/
-dist/
-build/
-target/
 *.egg-info/
 
 # Logs

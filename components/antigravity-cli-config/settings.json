@@ -1,6 +1,16 @@
 {
   "permissions": {
     "allow": [
+      "command(gh issue list)",
+      "command(gh issue view)",
+      "command(gh pr checks)",
+      "command(gh pr diff)",
+      "command(gh pr list)",
+      "command(gh pr view)",
+      "command(gh run list)",
+      "command(gh run view)"
+    ],
+    "retire": [
       "command(gh)"
     ]
   }

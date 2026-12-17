@@ -1,0 +1,14 @@
+# ~/.ssh/config — yours. dotmeow ssh-config wrote it once and only checks
+# that the last two lines are still here.
+
+# Rex's terminfo guard: hosts without the xterm-rex entry get a TERM they know.
+# `rex terminfo setup` (rex-config) writes the file; ssh skips it until then.
+Include ~/.config/rex/ssh_config
+
+# One file per host, or group of hosts.
+Include ~/.ssh/config.d/*
+
+# Your hosts go here, above the defaults.
+
+Match all
+Include ~/.ssh/dotmeow.conf

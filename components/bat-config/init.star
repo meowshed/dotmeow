@@ -1,12 +1,12 @@
 # components/bat-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-shell"]
+# after:    ["@stdlib//components/bat"]
 #
-# Links bat config into ~/.config/bat/config.
-# Sets BAT_CONFIG_PATH so bat finds the config regardless of version.
+# Links bat config into ~/.config/bat/config, the path bat reads by default on
+# macOS and Linux, so no BAT_CONFIG_PATH is needed.
 
-after = ["@stdlib//bundles/modern-shell"]
+after = ["@stdlib//components/bat"]
 
 def install(ctx):
     d = ctx.home + "/.config/bat"
@@ -26,8 +26,3 @@ def verify(ctx):
 def uninstall(ctx):
     ctx.remove_symlink(ctx.home + "/.config/bat/config")
 
-def shell(ctx):
-    if ctx.shell == "fish":
-        ctx.emit("set -gx BAT_CONFIG_PATH ~/.config/bat/config")
-    elif ctx.shell in ("bash", "zsh", "posix"):
-        ctx.emit("export BAT_CONFIG_PATH=~/.config/bat/config")

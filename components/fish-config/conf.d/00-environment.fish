@@ -5,10 +5,14 @@
 # ---------------------------------------------------------------------------
 # Locale
 # ---------------------------------------------------------------------------
-set -gx LC_ALL en_US.UTF-8
+# LANG, not LC_ALL: LC_ALL overrides every category and any per-command
+# LC_* setting, so `LC_COLLATE=C sort` would silently do nothing.
+set -gx LANG en_US.UTF-8
 
 # ---------------------------------------------------------------------------
-# XDG base directories — set explicitly so tools use consistent paths
+# XDG base directories — set explicitly so tools use consistent paths.
+# Fish only: GUI apps and launchd agents don't see these, and use each tool's
+# own default, which for these three is the same path.
 # ---------------------------------------------------------------------------
 set -gx XDG_CONFIG_HOME $HOME/.config
 set -gx XDG_DATA_HOME   $HOME/.local/share
@@ -17,8 +21,10 @@ set -gx XDG_CACHE_HOME  $HOME/.cache
 # ---------------------------------------------------------------------------
 # PATH — user-local binaries first
 # ---------------------------------------------------------------------------
+# -g, not the default universal scope: a universal entry outlives this line
+# and stays in fish_variables after it is removed.
 if test -d $HOME/.local/bin
-    fish_add_path $HOME/.local/bin
+    fish_add_path -g $HOME/.local/bin
 end
 
 # ---------------------------------------------------------------------------
@@ -28,24 +34,8 @@ set -gx HOMEBREW_NO_ANALYTICS  1
 set -gx HOMEBREW_NO_AUTO_UPDATE 1
 set -gx HOMEBREW_NO_ENV_HINTS  1
 
-# Prepend Homebrew bin so brew-installed tools (bash 5, gnu coreutils, etc.)
-# shadow macOS BSD versions. Must come before mise shims on PATH.
-if test -d /opt/homebrew/bin
-    fish_add_path -m /opt/homebrew/bin /opt/homebrew/sbin
-end
-
-# ---------------------------------------------------------------------------
-# Pager — bat for man pages and general paging
-# ---------------------------------------------------------------------------
-if command -q bat
-    set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
-    set -gx PAGER bat
-else
-    set -gx PAGER less
-end
-
-# less flags: ANSI passthrough, quit-if-one-screen, mouse scroll
-set -gx LESS "-RF --mouse"
+# Homebrew's bin and sbin go first on PATH through stdlib brew's shell hook,
+# which `meowctl shell fish` below runs.
 
 # ---------------------------------------------------------------------------
 # Disable greeting
@@ -64,4 +54,24 @@ set -g fish_greeting
 # first so the hook always emits fish.
 # ---------------------------------------------------------------------------
 set -gx SHELL (status fish-path)
-meowctl shell fish | source
+
+# A fish that isn't interactive and already has mise's shims on PATH inherited
+# its environment from a shell that ran the hook, such as an fzf preview, nvim's
+# :! or a lazygit command, all of which run `$SHELL -c`. Running the hook again
+# there costs two meowctl processes and six tool inits per call for nothing.
+if status is-interactive; or not contains $HOME/.local/share/mise/shims $PATH
+    meowctl shell fish | source
+end
+
+# ---------------------------------------------------------------------------
+# Pager — less for general paging, bat for man pages. After the hook, which
+# puts mise's bat on PATH. PAGER stays less: bat-config's --style adds line
+# numbers and a STDIN header to every paged program, such as gh and psql.
+# ---------------------------------------------------------------------------
+set -gx PAGER less
+if command -q bat
+    set -gx MANPAGER "sh -c 'col -bx | bat -l man -p'"
+end
+
+# less flags: ANSI passthrough, quit-if-one-screen, mouse scroll
+set -gx LESS "-RF --mouse"
