@@ -7,6 +7,9 @@
 # Cache note: _title_git_cache_root is invalidated on $PWD change but not on
 # git init / git clone in the current directory — requires a cd to refresh.
 
+# Interactive shells only: a `fish -c` child sets no title.
+status is-interactive; or return
+
 # Private helper: returns the git-root basename or abbreviated CWD.
 function __title_dir
     if not set -q _title_git_cache_pwd

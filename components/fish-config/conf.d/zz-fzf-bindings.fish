@@ -1,24 +1,16 @@
 # ~/.config/fish/conf.d/zz-fzf-bindings.fish
-# Runs last (zz- prefix) so it overrides fzf defaults after fzf is sourced.
-# Ctrl+R stays on simple fzf/Fish history; optional fzf.fish git log lives on
-# Alt+G to avoid editor and multiplexer leader chords.
+# Runs last (zz- prefix), after fzf.fish's own conf.d, the one fzf integration
+# this setup loads. Git log lives on Alt+G to avoid editor and multiplexer
+# leader chords. Ctrl+F and Ctrl+P stay fish's: in vi insert mode they accept
+# the autosuggestion and recall history, so directory and process search go
+# on Ctrl+Alt.
 
-if status is-interactive
-    if functions -q fzf_configure_bindings
-        fzf_configure_bindings \
-            --history=ctrl-r \
-            --variables=ctrl-v \
-            --directory=ctrl-f \
-            --git_log=alt-g \
-            --git_status=ctrl-g \
-            --processes=ctrl-p
-    else if functions -q fzf-history-widget
-        bind \cr fzf-history-widget
-        bind -M insert \cr fzf-history-widget
-
-        if functions -q fzf-cd-widget
-            bind \cf fzf-cd-widget
-            bind -M insert \cf fzf-cd-widget
-        end
-    end
+if status is-interactive; and functions -q fzf_configure_bindings
+    fzf_configure_bindings \
+        --history=ctrl-r \
+        --variables=ctrl-v \
+        --directory=ctrl-alt-f \
+        --git_log=alt-g \
+        --git_status=ctrl-g \
+        --processes=ctrl-alt-p
 end
