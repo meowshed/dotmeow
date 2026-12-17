@@ -14,8 +14,10 @@
 #   coworkUserFilesPath — set to ~/Claude.
 #
 # Claude Desktop does not inherit the shell PATH, so an MCP server's command
-# must be absolute. The "uvx" command is resolved with ctx.which at apply time;
-# the blender server is skipped with a log line when uvx is not on PATH.
+# must be absolute. The "uvx" command is resolved at apply time to the binary
+# mise installed, not to its shim, because a shim run outside a shell may not
+# find its tool; the blender server is skipped with a log line when there is
+# no uvx at all.
 #
 # Quit Claude Desktop before `meowctl apply`: the app writes its in-memory copy
 # of the file on exit and would drop the merged keys.
@@ -26,6 +28,15 @@ after = ["@stdlib//components/claude-desktop", "@stdlib//components/mise"]
 def _config_path(ctx):
     return ctx.home + "/Library/Application Support/Claude/claude_desktop_config.json"
 
+# The binary behind a mise shim, or whatever is on PATH when mise can't say.
+def _binary(ctx, tool):
+    mise = ctx.which("mise")
+    if mise:
+        r = ctx.run(mise, ["which", tool])
+        if r.exit_code == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    return ctx.which(tool)
+
 def _merge(ctx):
     managed = json.decode(ctx.read_file(ctx.component_dir + "/settings.json"))
     path = _config_path(ctx)
@@ -34,7 +45,7 @@ def _merge(ctx):
     servers = config.get("mcpServers", {})
     for name, server in managed["mcpServers"].items():
         if server["command"] == "uvx":
-            uvx = ctx.which("uvx")
+            uvx = _binary(ctx, "uvx")
             if not uvx:
                 ctx.log("claude-desktop-config: uvx not on PATH, skipped MCP server " + name)
                 continue
