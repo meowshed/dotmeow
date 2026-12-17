@@ -1,6 +1,5 @@
 [core]
     autocrlf = input
-    editor = nvim
     pager = delta
     excludesFile = ~/.config/git/ignore
     fsmonitor = true
@@ -10,7 +9,10 @@
 [delta]
     navigate = true
     line-numbers = true
-    side-by-side = true
+    # Off: side by side wraps badly in a narrow Rex split. Turn it on for one
+    # diff with DELTA_FEATURES=+side-by-side.
+    side-by-side = false
+    hyperlinks = true
     true-color = always
     # Colours come from Catppuccin's delta features in catppuccin-delta.gitconfig.
     # fish-config's 02-appearance.fish sets DELTA_FEATURES to catppuccin-latte
@@ -24,14 +26,15 @@
 
 [merge]
     conflictstyle = zdiff3
-    ff = false
     tool = nvimdiff
 
 [mergetool]
     keepBackup = false
 
+# git's own nvimdiff, which knows the exit codes and window layout; a custom
+# cmd replaced both.
 [mergetool "nvimdiff"]
-    cmd = nvim -d "$LOCAL" "$REMOTE" "$BASE" "$MERGED" -c "wincmd l"
+    layout = "LOCAL,BASE,REMOTE / MERGED"
 
 [diff]
     colorMoved = default
@@ -42,9 +45,6 @@
 
 [difftool]
     prompt = false
-
-[difftool "nvimdiff"]
-    cmd = nvim -d "$LOCAL" "$REMOTE"
 
 [fetch]
     prune = true
@@ -68,6 +68,13 @@
 
 [rerere]
     enabled = true
+    autoUpdate = true
+
+[commit]
+    verbose = true
+
+[column]
+    ui = auto
 
 [branch]
     sort = -committerdate
@@ -80,7 +87,6 @@
 
 [status]
     showUntrackedFiles = all
-    aheadbehind = false
 
 [help]
     autocorrect = prompt
