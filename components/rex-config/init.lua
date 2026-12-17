@@ -49,6 +49,15 @@ end
 local SHIMS = os.getenv("HOME") .. "/.local/share/mise/shims/"
 local REX = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
 
+-- The path of the binary a mise shim runs, or the shim when mise can't say.
+-- A shim given as a layer's command exits at once with status 0 instead of
+-- starting its tool, so a program a layer runs needs the binary itself.
+local function mise_which(tool)
+  local r = rex.exec({ "/opt/homebrew/bin/mise", "which", tool }, { timeout = 5 })
+  local path = r and r.ok and r.stdout:match("[^\r\n]+")
+  return path or (SHIMS .. tool)
+end
+
 local DIRECTIONS = { h = "left", j = "down", k = "up", l = "right" }
 
 -- ============================================================================
@@ -230,7 +239,7 @@ end
 -- nvim, with colours, search and visual selection.
 setup("rex-copy-mode", plugin("rex-copy-mode/copy-mode.lua"), {
   key = "alt+cmd+c",
-  nvim = SHIMS .. "nvim",
+  nvim = mise_which("nvim"),
   rex = REX,
 })
 
