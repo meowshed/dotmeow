@@ -1,6 +1,10 @@
 gui:
   nerdFontsVersion: "3"
-  theme:
+  # lazygit asks the terminal for its background and picks darkTheme or
+  # lightTheme, so it follows Rex's Mocha and Latte with the macOS appearance.
+  colorScheme: auto
+  darkTheme:
+    # Catppuccin Mocha
     activeBorderColor:
       - "#cba6f7"
       - bold
@@ -21,13 +25,41 @@ gui:
       - "#f38ba8"
     defaultFgColor:
       - "#cdd6f4"
-  authorColors:
-    '*': "#b4befe"
+    authorColors:
+      '*': "#b4befe"
+  lightTheme:
+    # Catppuccin Latte
+    activeBorderColor:
+      - "#8839ef"
+      - bold
+    inactiveBorderColor:
+      - "#6c6f85"
+    searchingActiveBorderColor:
+      - "#df8e1d"
+      - bold
+    optionsTextColor:
+      - "#8839ef"
+    selectedLineBgColor:
+      - "#ccd0da"
+    cherryPickedCommitBgColor:
+      - "#bcc0cc"
+    cherryPickedCommitFgColor:
+      - "#8839ef"
+    unstagedChangesColor:
+      - "#d20f39"
+    defaultFgColor:
+      - "#4c4f69"
+    authorColors:
+      '*': "#7287fd"
 os:
-  edit: nvim +{{line}} {{filename}}
+  # The preset knows nvim's edit-at-line form; `edit` gets no {{line}}.
+  editPreset: nvim
   editInTerminal: true
   suspendOnEdit: true
 
 git:
   commit:
     signOff: false
+  # delta, as git-config uses outside lazygit. --navigate doesn't work here.
+  diffRenderers:
+    - command: delta --{{colorScheme}} --paging=never
