@@ -1,0 +1,14 @@
+# ~/.config/jj/config.toml — managed by dotmeow jj-config.
+# The author's name and email are in conf.d/user.toml, which jj-config writes
+# once and leaves to the machine.
+
+[ui]
+editor = "nvim"
+# delta, as git uses; DELTA_FEATURES picks its Latte or Mocha colours.
+pager = ["delta", "--paging=always"]
+# :git output is what delta reads. `jj diff --tool difft` for a structural diff.
+diff-formatter = ":git"
+default-command = "log"
+
+[merge-tools.difft]
+diff-args = ["--color=always", "$left", "$right"]
