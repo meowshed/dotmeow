@@ -19,8 +19,10 @@ def _dir(ctx):
 def _user(ctx):
     return _dir(ctx) + "/conf.d/user.toml"
 
+# --includes: with --global git skips [include] unless asked, and git-config
+# keeps the identity in an included local.gitconfig.
 def _git(ctx, key):
-    r = ctx.run("git", ["config", "--global", key])
+    r = ctx.run("git", ["config", "--global", "--includes", key])
     return r.stdout.strip() if r.exit_code == 0 else ""
 
 def _toml_string(value):
