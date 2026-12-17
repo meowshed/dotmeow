@@ -6,17 +6,10 @@
 --follow
 --hidden
 
+# Only .git, which --hidden would otherwise search. Build output and
+# dependencies are left to each repo's .gitignore: a --glob here also holds
+# under --no-ignore, so `rgi` could never search them.
 --glob=!.git/
---glob=!node_modules/
---glob=!.npm/
---glob=!.cache/
---glob=!vendor/
---glob=!dist/
---glob=!build/
---glob=!target/
---glob=!__pycache__/
---glob=!*.pyc
---glob=!.DS_Store
 
 --max-columns=500
 --max-columns-preview

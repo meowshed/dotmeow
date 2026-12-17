@@ -1,13 +1,13 @@
 # components/tealdeer-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-shell"]
+# after:    ["@stdlib//components/tealdeer"]
 #
 # Links tealdeer config into ~/.config/tealdeer/config.toml.
 # ANSI colours from the terminal palette; macOS platform search order;
 # auto-update enabled (30-day interval).
 
-after = ["@stdlib//bundles/modern-shell"]
+after = ["@stdlib//components/tealdeer"]
 
 def install(ctx):
     d = ctx.home + "/.config/tealdeer"
