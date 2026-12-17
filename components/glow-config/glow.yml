@@ -1,4 +1,4 @@
-style: "catppuccin-mocha"
+style: "~/.config/glow/catppuccin-mocha.json"
 mouse: false
 pager: true
 width: 80
