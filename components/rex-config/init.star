@@ -63,7 +63,10 @@ _DEFAULTS = [
     ("SUEnableAutomaticChecks", "-bool", "true"),
     # Window, tabs, sidebar and panes
     ("Workspace.showsWindowOnLaunch", "-bool", "false"),
-    ("Workspace.appearance", "-string", "dark"),
+    # Follows macOS, as every other tool here does through 02-appearance.fish;
+    # dark put Mocha under the Latte colours delta, eza and fzf pick in light
+    # mode. Rex's appearance values are automatic, light and dark.
+    ("Workspace.appearance", "-string", "automatic"),
     ("Workspace.interfaceStyle", "-string", "blendTheme"),
     ("Workspace.tabStyle", "-string", "vertical"),
     ("Workspace.tabBarEdge", "-string", "top"),
@@ -224,6 +227,6 @@ def uninstall(ctx):
     ctx.remove_symlink(_rex_dir(ctx) + "/.luarc.json")
     for theme in _THEMES:
         ctx.remove_symlink(_themes_dir(ctx) + "/" + theme)
-    ctx.rmdir(_themes_dir(ctx))
+    ctx.run("rmdir", [_themes_dir(ctx)])
     ctx.run("rm", ["-rf", _plugins_dir(ctx)])
     ctx.run("osascript", ["-e", 'tell application "System Events" to delete (login items whose name is "Rex")'])
