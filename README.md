@@ -4,17 +4,18 @@ A [meowctl](https://github.com/meowshed/meowctl) registry module that provides a
 
 ## What it installs
 
-Dotmeow is a single component (`dotmeow.star`) that declares dependencies on the entire meow stack:
+Dotmeow is a single component (`init.star`) that declares dependencies on the entire meow stack:
 
 - **Terminal:** Rex
 - **Shell:** fish, starship, zoxide, fzf
-- **Dev tools:** neovim, vscode, docker, worktrunk, gpg
-- **CLI utilities:** bat, eza, ripgrep, fd, btop, dust, duf, sd, jq, yq, dasel, miller, hyperfine, tokei, procs, xh, pandoc, ncdu, tealdeer, navi, gum, watchexec, direnv
+- **Dev tools:** neovim, vscode, docker, worktrunk, gpg, jj, Claude Code (native binary)
+- **Editor tooling:** the language servers, formatters and linters meowvim configures (editor-tools)
+- **CLI utilities:** bat, eza, ripgrep, fd, btop, dust, duf, sd, jq, yq, dasel, miller, hyperfine, tokei, procs, xh, pandoc, ncdu, tealdeer, gum, watchexec, direnv
 - **Security:** age, openssl, mkcert, openssh
 - **Media:** imagemagick, ffmpeg, vhs
 - **Productivity:** typora, obsidian, drawio
-- **macOS extras:** hammerspoon, displayplacer
-- **Config components:** fish-config, git-config, rex-config, starship-config, bat-config, and more custom configs
+- **macOS extras:** displayplacer, Maccy, Keka, Caffeine
+- **Config components:** fish-config, git-config, jj-config, ssh-config, rex-config, starship-config, bat-config, and more custom configs
 - **Opt-in components:** kubernetes
 
 ## Usage
@@ -22,7 +23,7 @@ Dotmeow is a single component (`dotmeow.star`) that declares dependencies on the
 In your personal dotfiles `init.star`:
 
 ```python
-component("@dotmeow//dotmeow")
+component("@dotmeow")
 ```
 
 Or add via CLI:
@@ -35,7 +36,7 @@ meowctl apply
 ## Module structure
 
 ```
-dotmeow.star    # the single component with all after= dependencies
+init.star       # the single component with all after= dependencies
 components/     # custom config components (fish-config, git-config, etc.)
 MODULE.meow     # module identity + registry deps (stdlib)
 ```
@@ -44,7 +45,7 @@ MODULE.meow     # module identity + registry deps (stdlib)
 
 | Module | Version | Purpose |
 |--------|---------|---------|
-| stdlib | 0.2.21 | Package managers, bundles, base tools, Rex |
+| stdlib | 0.2.26 | Package managers, bundles, base tools, Rex |
 
 ## License
 
