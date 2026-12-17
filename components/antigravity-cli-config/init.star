@@ -6,10 +6,12 @@
 # Opinionated, secret-free user config for the Google Antigravity CLI (`agy`):
 #   settings.json — merged into ~/.gemini/antigravity-cli/settings.json so
 #                   machine-specific keys such as trustedWorkspaces and model
-#                   selection are preserved.
+#                   selection are preserved. Its permissions.retire lists grants
+#                   to take out of the merged file; it is not an agy key.
 #   config.json   — merged into ~/.gemini/config/config.json to enable managed
 #                   plugins (such as swarm) without dropping local toggles.
-#   AGENTS.md     — linked into ~/.gemini/config/AGENTS.md for global
+#   ../claude-code-config/CLAUDE.md
+#                 — linked into ~/.gemini/config/AGENTS.md for global
 #                   environment instructions (fish, Rex, Neovim).
 
 platforms = ["macos", "linux"]
@@ -43,6 +45,10 @@ def _merge_settings(ctx):
 
     perms = config.get("permissions", {})
     allow = list(perms.get("allow", []))
+    # An entry an earlier version granted and this one takes back: merging only
+    # adds, so without this a grant stays after it leaves settings.json.
+    retired = managed.get("permissions", {}).get("retire", [])
+    allow = [entry for entry in allow if entry not in retired]
     for entry in managed.get("permissions", {}).get("allow", []):
         if entry not in allow:
             allow.append(entry)
@@ -72,7 +78,9 @@ def install(ctx):
     _merge_settings(ctx)
     _merge_config(ctx)
     ctx.mkdir(_config_dir(ctx))
-    ctx.link_file("AGENTS.md", _agents_path(ctx))
+    # The same instructions Claude Code reads, from one file, so the two agents
+    # can't drift apart.
+    ctx.link_file("../claude-code-config/CLAUDE.md", _agents_path(ctx))
     ctx.log("antigravity-cli-config: merged settings.json and config.json, linked AGENTS.md")
 
 def upgrade(ctx):
