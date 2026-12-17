@@ -1,15 +1,17 @@
 # components/fzf-config.star
 #
 # platform: all
-# after:    ["@stdlib//bundles/modern-shell"]
+# after:    ["@stdlib//components/fzf", "@stdlib//components/fish_fzf"]
 #
 # Links fzf fish conf.d hook into ~/.config/fish/conf.d/.
-# Emits `fzf --fish | source` via shell hook so fzf completion
-# and key bindings are initialized through meowctl shell integration.
-# Sets FZF_DEFAULT_OPTS (Catppuccin Mocha colors + UX layout) and
-# per-binding opts (CTRL-T bat preview, ALT-C eza/tree preview).
+# Sets FZF_DEFAULT_OPTS (Catppuccin colors + UX layout) and fzf.fish's options.
+#
+# Key bindings in fish come from fzf.fish (stdlib fish_fzf) alone, configured
+# in fish-config's zz-fzf-bindings.fish. This component used to emit
+# `fzf --fish | source` as well, which bound Ctrl-T and Alt-C beside fzf.fish's
+# bindings, before vi mode, so they went missing in insert mode.
 
-after = ["@stdlib//bundles/modern-shell"]
+after = ["@stdlib//components/fzf", "@stdlib//components/fish_fzf"]
 
 def install(ctx):
     fish_confd = ctx.home + "/.config/fish/conf.d"
@@ -30,9 +32,7 @@ def uninstall(ctx):
     ctx.remove_symlink(ctx.home + "/.config/fish/conf.d/fzf-theme.fish")
 
 def shell(ctx):
-    if ctx.shell == "fish":
-        ctx.emit("fzf --fish | source")
-    elif ctx.shell == "bash":
+    if ctx.shell == "bash":
         ctx.emit('eval "$(fzf --bash)"')
     elif ctx.shell == "zsh":
         ctx.emit('eval "$(fzf --zsh)"')
