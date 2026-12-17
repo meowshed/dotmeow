@@ -77,7 +77,9 @@ _DEFAULTS = [
     ("com.apple.dock", "expose-group-by-app", "-bool", False, "Dock"),
     ("com.apple.dock", "mru-spaces", "-bool", False, "Dock"),
     ("com.apple.spaces", "spans-displays", "-bool", False, None),
-    ("NSGlobalDomain", "AppleSpacesSwitchOnActivate", "-bool", False, "Dock"),
+    # No AppleSpacesSwitchOnActivate here: it is the same checkbox as
+    # com.apple.dock workspaces-auto-swoosh, which skhd-config keeps on because
+    # its app hotkeys rely on switching. Setting it off made the two fight.
     ("com.apple.dock", "autohide-delay", "-float", 0.0, "Dock"),
     ("com.apple.dock", "autohide", "-bool", True, "Dock"),
     ("com.apple.dock", "showhidden", "-bool", True, "Dock"),
