@@ -5,7 +5,12 @@
 # exported copy shadows the login and `gh auth refresh` cannot take effect.
 #
 # Token is cached in ~/.cache/gh-token (mode 600) for 1 hour to avoid
-# forking a gh subprocess on every pane open.
+# forking a gh subprocess on every pane open. claude-code-config denies agents
+# Read on that file.
+#
+# Interactive shells only: a `fish -c` child inherits the exported token.
+status is-interactive; or return
+
 if command -q gh
     set -l cache $HOME/.cache/gh-token
     set -l token ""
@@ -15,7 +20,7 @@ if command -q gh
         if test -n "$mtime"
             set -l age (math (date +%s) - $mtime)
             if test $age -lt 3600
-                set token (cat $cache 2>/dev/null)
+                read token < $cache 2>/dev/null
             end
         end
     end
@@ -24,8 +29,8 @@ if command -q gh
         set token (gh auth token 2>/dev/null)
         if test -n "$token"
             mkdir -p (dirname $cache)
-            printf '%s' $token > $cache
-            chmod 600 $cache
+            # umask in a subshell, so the file is 600 from the moment it exists.
+            printf '%s' $token | sh -c 'umask 077; cat > "$1"' sh $cache
         end
     end
 

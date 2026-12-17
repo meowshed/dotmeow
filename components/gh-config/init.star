@@ -32,5 +32,5 @@ def verify(ctx):
         ctx.log("gh-config: OK")
 
 def uninstall(ctx):
-    ctx.unlink_file(ctx.home + "/.config/gh/config.yml")
+    ctx.remove_symlink(ctx.home + "/.config/gh/config.yml")
     ctx.remove_symlink(ctx.home + "/.config/fish/conf.d/github-token.fish")
