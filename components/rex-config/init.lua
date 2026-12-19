@@ -82,10 +82,11 @@ rex.set("resume.trust.nvim", {
   flags = { ["-S"] = { "drop", values = 1 } },
 })
 
--- Codex and OpenCode report nothing yet, so Rex detects them in the foreground
--- and reopens the latest conversation in the pane's directory. Two panes in
--- one directory both get that same one. Only a bare `codex` or `opencode` is
--- detected; one started with flags or arguments comes back as a shell.
+-- Codex, OpenCode and Antigravity CLI report nothing yet, so Rex detects them
+-- in the foreground and reopens the latest conversation in the pane's
+-- directory. Two panes in one directory both get that same one. Only a bare
+-- `codex` or `opencode` is detected; one started with flags or arguments comes
+-- back as a shell.
 rex.set("resume.trust.codex_last", {
   command = { "codex" },
   run = { "codex", "resume", "--last" },
@@ -95,6 +96,17 @@ rex.set("resume.trust.codex_last", {
 rex.set("resume.trust.opencode_continue", {
   command = { "opencode.exe" },
   run = { "opencode", "--continue" },
+  detect = true,
+})
+-- Antigravity CLI's Homebrew wrapper execs a binary named antigravity.
+-- Dropping -c/--continue lets a resumed pane resume again after another reboot.
+rex.set("resume.trust.agy_continue", {
+  command = { "antigravity" },
+  run = { "agy", "--continue" },
+  flags = {
+    ["-c"] = "drop",
+    ["--continue"] = "drop",
+  },
   detect = true,
 })
 

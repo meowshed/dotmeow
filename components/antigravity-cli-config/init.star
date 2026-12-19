@@ -10,6 +10,9 @@
 #                   to take out of the merged file; it is not an agy key.
 #   config.json   — merged into ~/.gemini/config/config.json to enable managed
 #                   plugins (such as swarm) without dropping local toggles.
+#   hooks.json    — merged into ~/.gemini/config/hooks.json so managed lifecycle
+#                   hooks (such as Rex SessionStart) stay current without
+#                   clobbering local hooks.
 #   ../claude-code-config/CLAUDE.md
 #                 — linked into ~/.gemini/config/AGENTS.md for global
 #                   environment instructions (fish, Rex, Neovim).
@@ -28,6 +31,9 @@ def _settings_path(ctx):
 
 def _config_path(ctx):
     return _config_dir(ctx) + "/config.json"
+
+def _hooks_path(ctx):
+    return _config_dir(ctx) + "/hooks.json"
 
 def _agents_path(ctx):
     return _config_dir(ctx) + "/AGENTS.md"
@@ -74,14 +80,26 @@ def _merge_config(ctx):
     ctx.mkdir(_config_dir(ctx))
     ctx.write_file(path, json.indent(json.encode(config), indent = "  ") + "\n")
 
+def _merge_hooks(ctx):
+    managed = json.decode(ctx.read_file(ctx.component_dir + "/hooks.json"))
+    path = _hooks_path(ctx)
+    hooks = _read_json(ctx, path)
+
+    for name, spec in managed.items():
+        hooks[name] = spec
+
+    ctx.mkdir(_config_dir(ctx))
+    ctx.write_file(path, json.indent(json.encode(hooks), indent = "  ") + "\n")
+
 def install(ctx):
     _merge_settings(ctx)
     _merge_config(ctx)
+    _merge_hooks(ctx)
     ctx.mkdir(_config_dir(ctx))
     # The same instructions Claude Code reads, from one file, so the two agents
     # can't drift apart.
     ctx.link_file("../claude-code-config/CLAUDE.md", _agents_path(ctx))
-    ctx.log("antigravity-cli-config: merged settings.json and config.json, linked AGENTS.md")
+    ctx.log("antigravity-cli-config: merged settings.json, config.json and hooks.json, linked AGENTS.md")
 
 def upgrade(ctx):
     install(ctx)
@@ -119,12 +137,24 @@ def verify(ctx):
                     ctx.log("antigravity-cli-config: plugin %s.%s differs" % (name, key))
                     ok = False
 
+    hooks_path = _hooks_path(ctx)
+    if not ctx.file_exists(hooks_path):
+        ctx.log("antigravity-cli-config: MISSING " + hooks_path)
+        ok = False
+    else:
+        managed_hooks = json.decode(ctx.read_file(ctx.component_dir + "/hooks.json"))
+        hooks = _read_json(ctx, hooks_path)
+        for name, spec in managed_hooks.items():
+            if hooks.get(name) != spec:
+                ctx.log("antigravity-cli-config: hook %s differs" % name)
+                ok = False
+
     if ok:
         ctx.log("antigravity-cli-config: OK")
 
 def uninstall(ctx):
     ctx.remove_symlink(_agents_path(ctx))
 
-    # settings.json and config.json hold per-machine user state (such as
-    # trustedWorkspaces); leave them in place.
+    # settings.json, config.json and hooks.json hold per-machine user state
+    # (such as trustedWorkspaces or local hooks); leave them in place.
     ctx.log("antigravity-cli-config: removed AGENTS.md symlink")
